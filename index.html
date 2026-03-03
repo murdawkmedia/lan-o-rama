@@ -1,3 +1,14 @@
+<!-- ══════════════════════════════════════════════════════
+   GOOGLE SIGN-IN SETUP (one-time, ~5 minutes)
+   ══════════════════════════════════════════════════════
+   1. Go to: https://console.cloud.google.com/
+   2. Create a project (or select existing)
+   3. APIs & Services → Credentials → Create Credentials → OAuth 2.0 Client ID
+   4. Application type: Web application
+   5. Authorized JavaScript origins: add your domain (e.g. https://yoursite.com)
+      For local testing: add http://localhost and http://127.0.0.1
+   6. Copy the Client ID and replace "YOUR_GOOGLE_CLIENT_ID" in two places below
+   ══════════════════════════════════════════════════════ -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAN-O-RAMA | January 2025</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         :root {
             --neon-pink: #ff00ff;
@@ -1219,6 +1231,244 @@
             .playlist-item { flex-direction: column; align-items: flex-start; }
             .playlist-item .vote-count { margin-top: 10px; }
         }
+
+        /* ═══════════════════════════════════════════
+           ADMIN PANEL STYLES
+           ═══════════════════════════════════════════ */
+        .admin-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            z-index: 900;
+            box-shadow: 0 0 20px rgba(157, 0, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+        .admin-fab:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 0, 255, 0.7); }
+
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-overlay.active { display: flex; }
+
+        .admin-panel {
+            background: linear-gradient(145deg, rgba(20, 10, 35, 0.98), rgba(10, 10, 20, 0.98));
+            border: 1px solid rgba(157, 0, 255, 0.4);
+            border-radius: 16px;
+            padding: 36px;
+            width: min(500px, 92vw);
+            box-shadow: 0 0 60px rgba(157, 0, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            animation: modalSlide 0.3s ease;
+        }
+
+        .admin-panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            text-align: center;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .admin-panel-subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.45);
+            font-size: 0.78rem;
+            margin-bottom: 28px;
+        }
+
+        .admin-signin-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .admin-signin-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .admin-gsi-unavailable {
+            display: none;
+            text-align: center;
+            padding: 14px 20px;
+            border: 1px solid rgba(255, 107, 0, 0.5);
+            border-radius: 8px;
+            background: rgba(255, 107, 0, 0.08);
+            color: var(--neon-orange);
+            font-size: 0.82rem;
+        }
+
+        .admin-authenticated {
+            display: none;
+        }
+        .admin-authenticated.active { display: block; }
+
+        .admin-user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50px;
+            padding: 8px 16px;
+            margin-bottom: 20px;
+        }
+        .admin-user-dot {
+            width: 8px; height: 8px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--neon-green);
+        }
+        .admin-user-email {
+            font-size: 0.82rem;
+            color: var(--neon-green);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .admin-control-btn {
+            background: rgba(157, 0, 255, 0.15);
+            border: 1px solid rgba(157, 0, 255, 0.4);
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .admin-control-btn:hover {
+            background: rgba(157, 0, 255, 0.3);
+            border-color: var(--neon-purple);
+        }
+        .admin-control-btn.danger {
+            background: rgba(255, 50, 50, 0.1);
+            border-color: rgba(255, 50, 50, 0.4);
+            color: #ff6b6b;
+        }
+        .admin-control-btn.danger:hover {
+            background: rgba(255, 50, 50, 0.2);
+        }
+
+        .admin-signout-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.4);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .admin-signout-btn:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+
+        .admin-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255,255,255,0.08);
+            border: none;
+            color: rgba(255,255,255,0.5);
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .admin-close-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+        .admin-whitelist-section {
+            margin-top: 16px;
+        }
+        .admin-whitelist-title {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .admin-whitelist-emails {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 140px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .admin-whitelist-email-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.7);
+        }
+        .admin-whitelist-remove {
+            background: none;
+            border: none;
+            color: rgba(255,80,80,0.7);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0 4px;
+            transition: color 0.2s;
+        }
+        .admin-whitelist-remove:hover { color: #ff6b6b; }
+        .admin-add-email-row {
+            display: flex;
+            gap: 8px;
+        }
+        .admin-add-email-input {
+            flex: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(157,0,255,0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 0.82rem;
+        }
+        .admin-add-email-input:focus { outline: none; border-color: var(--neon-purple); }
+        .admin-add-email-btn {
+            background: rgba(157,0,255,0.3);
+            border: 1px solid rgba(157,0,255,0.5);
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .admin-add-email-btn:hover { background: rgba(157,0,255,0.5); }
     </style>
 </head>
 <body>
@@ -1419,6 +1669,66 @@
             <p>Made with <span class="heart">♥</span> for Epic LAN Parties</p>
             <p style="margin-top: 10px; font-size: 0.8rem;">May your framerates be high and your ping be low! 🎮</p>
         </footer>
+    </div>
+
+    <!-- Admin floating button -->
+    <button class="admin-fab" id="adminFab">⚙ ADMIN</button>
+
+    <!-- Admin panel overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <button class="admin-close-btn" id="adminCloseBtn" title="Close">✕</button>
+            <h3 class="admin-panel-title">⚙ Admin Panel</h3>
+            <p class="admin-panel-subtitle">Authenticate with Google to manage this event</p>
+
+            <!-- Sign-in area (shown when not authenticated) -->
+            <div class="admin-signin-area" id="adminSigninArea">
+                <p class="admin-signin-label">Sign in with your Google account.<br>Only whitelisted emails can access admin controls.</p>
+
+                <!-- Google Sign-In button rendered by GSI -->
+                <div id="g_id_onload"
+                    data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                    data-callback="handleGoogleSignIn"
+                    data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                    data-type="standard"
+                    data-theme="filled_dark"
+                    data-text="sign_in_with"
+                    data-shape="pill">
+                </div>
+
+                <!-- Fallback: shown if GSI script fails to load -->
+                <div class="admin-gsi-unavailable" id="adminGsiFallback">
+                    ⚠️ Google Sign-In unavailable. Check your connection.
+                </div>
+            </div>
+
+            <!-- Authenticated admin controls -->
+            <div class="admin-authenticated" id="adminAuthenticated">
+                <div class="admin-user-badge">
+                    <div class="admin-user-dot"></div>
+                    <span class="admin-user-email" id="adminUserEmail"></span>
+                </div>
+
+                <div class="admin-controls">
+                    <button class="admin-control-btn" id="adminResetVotes">🗑️ Reset All Votes</button>
+                    <button class="admin-control-btn" id="adminClearSlots">📅 Clear All Time Slots</button>
+                </div>
+
+                <!-- Admin email whitelist management -->
+                <div class="admin-whitelist-section">
+                    <div class="admin-whitelist-title">Admin Whitelist</div>
+                    <div class="admin-whitelist-emails" id="adminWhitelistEmails"></div>
+                    <div class="admin-add-email-row">
+                        <input type="email" class="admin-add-email-input" id="adminAddEmailInput" placeholder="Add email address...">
+                        <button class="admin-add-email-btn" id="adminAddEmailBtn">Add</button>
+                    </div>
+                </div>
+
+                <button class="admin-signout-btn" id="adminSignoutBtn">Sign out</button>
+            </div>
+        </div>
     </div>
 
     <div class="modal-overlay" id="timeSlotModal">
@@ -1875,6 +2185,234 @@
 
         createParticles();
         renderPlaylist();
+
+        // ═══════════════════════════════════════════════════════════════
+        // ADMIN PANEL — Google Sign-In (GSI) Authentication
+        // ═══════════════════════════════════════════════════════════════
+
+        /** Default admin emails. Add yours here before deploying. */
+        const DEFAULT_ADMIN_EMAILS = [
+            // 'you@example.com',
+        ];
+
+        const ADMIN_WHITELIST_KEY = 'lanorama_admin_whitelist';
+        const ADMIN_SESSION_KEY   = 'lanorama_admin_session';
+        const SESSION_TTL_MS      = 24 * 60 * 60 * 1000; // 24 hours
+
+        // ── Whitelist helpers ──────────────────────────────────────────
+
+        function loadAdminWhitelist() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(ADMIN_WHITELIST_KEY) || '[]');
+                const merged = [...new Set([...DEFAULT_ADMIN_EMAILS, ...stored])];
+                return merged;
+            } catch {
+                return [...DEFAULT_ADMIN_EMAILS];
+            }
+        }
+
+        function saveAdminWhitelist(list) {
+            // Only persist emails that aren't already in DEFAULT_ADMIN_EMAILS
+            const extra = list.filter(e => !DEFAULT_ADMIN_EMAILS.includes(e));
+            localStorage.setItem(ADMIN_WHITELIST_KEY, JSON.stringify(extra));
+        }
+
+        function isAdminEmail(email) {
+            return loadAdminWhitelist().map(e => e.toLowerCase()).includes(email.toLowerCase());
+        }
+
+        // ── Session helpers ────────────────────────────────────────────
+
+        function getAdminSession() {
+            try {
+                const s = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null');
+                if (!s) return null;
+                if (Date.now() > s.expiry) { clearAdminSession(); return null; }
+                return s;
+            } catch { return null; }
+        }
+
+        function setAdminSession(email) {
+            localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+                email,
+                expiry: Date.now() + SESSION_TTL_MS
+            }));
+        }
+
+        function clearAdminSession() {
+            localStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+
+        // ── UI helpers ─────────────────────────────────────────────────
+
+        const adminOverlay    = document.getElementById('adminOverlay');
+        const adminFab        = document.getElementById('adminFab');
+        const adminCloseBtn   = document.getElementById('adminCloseBtn');
+        const adminSigninArea = document.getElementById('adminSigninArea');
+        const adminAuthenticated = document.getElementById('adminAuthenticated');
+        const adminUserEmail  = document.getElementById('adminUserEmail');
+        const adminGsiFallback = document.getElementById('adminGsiFallback');
+        const adminWhitelistEmails = document.getElementById('adminWhitelistEmails');
+        const adminAddEmailInput = document.getElementById('adminAddEmailInput');
+        const adminAddEmailBtn = document.getElementById('adminAddEmailBtn');
+        const adminResetVotes = document.getElementById('adminResetVotes');
+        const adminClearSlots = document.getElementById('adminClearSlots');
+        const adminSignoutBtn = document.getElementById('adminSignoutBtn');
+
+        function showAdminPanel() {
+            adminOverlay.classList.add('active');
+            const session = getAdminSession();
+            if (session && isAdminEmail(session.email)) {
+                renderAdminAuthenticated(session.email);
+            } else {
+                renderAdminSignin();
+            }
+        }
+
+        function hideAdminPanel() {
+            adminOverlay.classList.remove('active');
+        }
+
+        function renderAdminSignin() {
+            adminSigninArea.style.display = 'flex';
+            adminAuthenticated.classList.remove('active');
+            // Check if GSI loaded
+            if (typeof google === 'undefined' || !google.accounts) {
+                adminGsiFallback.style.display = 'block';
+                const gsiBtn = document.querySelector('.g_id_signin');
+                if (gsiBtn) gsiBtn.style.display = 'none';
+            } else {
+                adminGsiFallback.style.display = 'none';
+            }
+        }
+
+        function renderAdminAuthenticated(email) {
+            adminSigninArea.style.display = 'none';
+            adminAuthenticated.classList.add('active');
+            adminUserEmail.textContent = email;
+            renderWhitelistUI();
+        }
+
+        function renderWhitelistUI() {
+            const list = loadAdminWhitelist();
+            if (list.length === 0) {
+                adminWhitelistEmails.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:0.78rem;padding:4px 0;">No admin emails configured yet.</div>';
+                return;
+            }
+            adminWhitelistEmails.innerHTML = list.map(email => `
+                <div class="admin-whitelist-email-item">
+                    <span>${email}</span>
+                    ${DEFAULT_ADMIN_EMAILS.includes(email)
+                        ? '<span style="color:rgba(255,255,255,0.25);font-size:0.7rem;">default</span>'
+                        : `<button class="admin-whitelist-remove" data-email="${email}" title="Remove">✕</button>`}
+                </div>
+            `).join('');
+
+            adminWhitelistEmails.querySelectorAll('.admin-whitelist-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const emailToRemove = btn.dataset.email;
+                    const current = loadAdminWhitelist().filter(e => e !== emailToRemove);
+                    saveAdminWhitelist(current);
+                    renderWhitelistUI();
+                });
+            });
+        }
+
+        // ── Google Sign-In callback ────────────────────────────────────
+
+        /**
+         * Called by Google Identity Services after the user signs in.
+         * Decodes the JWT credential, checks the whitelist, and grants/denies access.
+         */
+        function handleGoogleSignIn(response) {
+            try {
+                // Decode JWT payload (base64url → JSON)
+                const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                const email = payload.email;
+
+                if (!email) {
+                    showToastMsg('❌ Could not read email from Google account.');
+                    return;
+                }
+
+                if (isAdminEmail(email)) {
+                    setAdminSession(email);
+                    renderAdminAuthenticated(email);
+                } else {
+                    showToastMsg('🚫 Not an admin account.');
+                }
+            } catch (err) {
+                showToastMsg('❌ Sign-in error. Please try again.');
+                console.error('GSI callback error:', err);
+            }
+        }
+
+        // ── Admin actions ──────────────────────────────────────────────
+
+        adminResetVotes.addEventListener('click', () => {
+            if (!confirm('Reset ALL votes? This cannot be undone.')) return;
+            playlist.length = 0;
+            timeSlots.forEach(s => { s.assignedGame = null; });
+            renderPlaylist();
+            showToastMsg('🗑️ All votes reset.');
+        });
+
+        adminClearSlots.addEventListener('click', () => {
+            if (!confirm('Clear all time slot assignments?')) return;
+            timeSlots.forEach(s => { s.assignedGame = null; });
+            playlist.forEach(g => { g.timeSlot = null; });
+            renderPlaylist();
+            showToastMsg('📅 Time slots cleared.');
+        });
+
+        adminAddEmailBtn.addEventListener('click', () => {
+            const newEmail = adminAddEmailInput.value.trim().toLowerCase();
+            if (!newEmail || !/^[^@]+@[^@]+\.[^@]+$/.test(newEmail)) {
+                showToastMsg('⚠️ Enter a valid email address.');
+                return;
+            }
+            const current = loadAdminWhitelist();
+            if (current.map(e => e.toLowerCase()).includes(newEmail)) {
+                showToastMsg('ℹ️ Already in whitelist.');
+                return;
+            }
+            saveAdminWhitelist([...current, newEmail]);
+            adminAddEmailInput.value = '';
+            renderWhitelistUI();
+            showToastMsg('✅ Email added to whitelist.');
+        });
+
+        adminSignoutBtn.addEventListener('click', () => {
+            clearAdminSession();
+            // Revoke Google token silently if GSI is available
+            if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+                google.accounts.id.disableAutoSelect();
+            }
+            renderAdminSignin();
+            showToastMsg('👋 Signed out of admin.');
+        });
+
+        adminFab.addEventListener('click', showAdminPanel);
+        adminCloseBtn.addEventListener('click', hideAdminPanel);
+        adminOverlay.addEventListener('click', (e) => {
+            if (e.target === adminOverlay) hideAdminPanel();
+        });
+
+        // ── GSI load check (fallback) ──────────────────────────────────
+        // After a timeout, if GSI still hasn't loaded, show the fallback notice
+        // whenever the panel is opened (handled in renderAdminSignin).
+        // No action needed here; renderAdminSignin checks at open-time.
+
+        // ── Re-use existing showToast with custom message ──────────────
+        function showToastMsg(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.textContent = '🎉 Vote submitted!'; // restore default
+            }, 3000);
+        }
+
     </script>
 </body>
 </html>
