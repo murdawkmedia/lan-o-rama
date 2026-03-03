@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAN-O-RAMA | January 2025</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <title>LAN-O-RAMA</title>
+    <!-- Google Identity Services — required for admin Google Sign-In -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --neon-pink: #ff00ff;
@@ -13,17 +15,24 @@
             --neon-green: #00ff88;
             --neon-orange: #ff6b00;
             --neon-blue: #00a8ff;
-            --dark-bg: #0a0a0f;
-            --dark-card: rgba(20, 20, 35, 0.85);
-            --glass-bg: rgba(255, 255, 255, 0.05);
+            --dark-bg: #080810;
+            --dark-card: rgba(18, 18, 32, 0.92);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
             --gold: #ffd700;
+            --gold-dim: rgba(255, 215, 0, 0.15);
+            --spacing-xs: 8px;
+            --spacing-sm: 16px;
+            --spacing-md: 24px;
+            --spacing-lg: 40px;
+            --spacing-xl: 60px;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             font-family: 'Roboto', sans-serif;
@@ -31,1367 +40,917 @@
             min-height: 100vh;
             color: #fff;
             overflow-x: hidden;
+            line-height: 1.6;
         }
 
+        /* ── Background ── */
         body::before {
             content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: 
-                linear-gradient(90deg, rgba(157, 0, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(rgba(157, 0, 255, 0.03) 1px, transparent 1px),
-                radial-gradient(ellipse at 50% 0%, rgba(255, 0, 255, 0.15) 0%, transparent 60%),
-                radial-gradient(ellipse at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
-            background-size: 50px 50px, 50px 50px, 100% 100%, 100% 100%;
-            animation: gridMove 20s linear infinite;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(157, 0, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(rgba(157, 0, 255, 0.025) 1px, transparent 1px),
+                radial-gradient(ellipse at 50% 0%, rgba(255, 0, 255, 0.18) 0%, transparent 65%),
+                radial-gradient(ellipse at 80% 85%, rgba(0, 255, 255, 0.1) 0%, transparent 55%),
+                radial-gradient(ellipse at 10% 60%, rgba(157, 0, 255, 0.08) 0%, transparent 50%);
+            background-size: 50px 50px, 50px 50px, 100% 100%, 100% 100%, 100% 100%;
+            animation: gridMove 25s linear infinite;
             z-index: -1;
         }
 
         @keyframes gridMove {
-            0% { background-position: 0 0, 0 0, 0 0, 0 0; }
-            100% { background-position: 50px 50px, 50px 50px, 0 0, 0 0; }
+            0%   { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+            100% { background-position: 50px 50px, 50px 50px, 0 0, 0 0, 0 0; }
         }
 
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-            overflow: hidden;
-        }
-
+        /* ── Particles ── */
+        .particles { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
         .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: var(--neon-cyan);
-            border-radius: 50%;
-            animation: float 15s infinite;
-            opacity: 0.6;
-            box-shadow: 0 0 10px var(--neon-cyan);
+            position: absolute; width: 3px; height: 3px;
+            background: var(--neon-cyan); border-radius: 50%;
+            animation: floatUp 15s infinite; opacity: 0;
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+            8%   { opacity: 0.7; }
+            92%  { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1) rotate(720deg); opacity: 0; }
         }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.6; }
-            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
-        }
-
+        /* ── Layout ── */
         .container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 20px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 30px;
+            gap: var(--spacing-lg);
         }
 
+        /* ── Section shared ── */
+        .section-card {
+            width: 100%;
+            max-width: 900px;
+            background: var(--dark-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            padding: var(--spacing-md);
+            transition: border-color 0.3s;
+        }
+
+        .section-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* ── Header ── */
         .header {
             text-align: center;
-            padding: 40px 20px;
+            padding: var(--spacing-lg) 16px var(--spacing-md);
             width: 100%;
+            position: relative;
+        }
+
+        .header-eyebrow {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            margin-bottom: 12px;
+            opacity: 0.8;
         }
 
         .header h1 {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            font-size: clamp(2.2rem, 8vw, 5.5rem);
             font-weight: 900;
+            line-height: 1.05;
+            background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 50%, var(--neon-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titlePulse 4s ease-in-out infinite;
+            letter-spacing: 4px;
+            position: relative;
+        }
+
+        .header h1::after {
+            content: attr(data-text);
+            position: absolute;
+            inset: 0;
             background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan), var(--neon-purple));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            text-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
-            animation: titleGlow 3s ease-in-out infinite;
-            letter-spacing: 3px;
+            filter: blur(20px);
+            opacity: 0.4;
+            animation: titlePulse 4s ease-in-out infinite reverse;
+            z-index: -1;
         }
 
-        @keyframes titleGlow {
-            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 0, 255, 0.8)); }
-            50% { filter: drop-shadow(0 0 40px rgba(0, 255, 255, 0.8)); }
+        @keyframes titlePulse {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(255,0,255,0.7)) drop-shadow(0 0 30px rgba(255,0,255,0.3)); }
+            50%       { filter: drop-shadow(0 0 25px rgba(0,255,255,0.7)) drop-shadow(0 0 50px rgba(0,255,255,0.3)); }
         }
+
+        .header-divider {
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; margin: 14px 0;
+        }
+        .header-divider-line { height: 1px; width: 80px; background: linear-gradient(90deg, transparent, var(--neon-purple)); }
+        .header-divider-line.right { background: linear-gradient(90deg, var(--neon-purple), transparent); }
+        .header-divider-icon { font-size: 1.2rem; filter: drop-shadow(0 0 6px var(--neon-purple)); }
 
         .header .subtitle {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.1rem;
-            color: var(--neon-cyan);
-            margin-top: 15px;
-            letter-spacing: 2px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.15rem);
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 3px;
             text-transform: uppercase;
+            font-weight: 600;
         }
 
-        .header .date-badge {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 8px 20px;
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
-            border: 1px solid var(--gold);
-            border-radius: 20px;
+        .header-meta {
+            display: flex; justify-content: center; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-top: 18px;
+        }
+
+        .date-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 18px;
+            background: var(--gold-dim);
+            border: 1px solid rgba(255,215,0,0.4);
+            border-radius: 30px;
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             color: var(--gold);
+            letter-spacing: 1px;
         }
 
-        .header .hosts {
-            margin-top: 15px;
-            font-size: 1rem;
-            color: rgba(255, 255, 255, 0.7);
+        .host-badge-header {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 18px;
+            background: rgba(255,0,255,0.1);
+            border: 1px solid rgba(255,0,255,0.3);
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.75);
         }
+        .host-badge-header span { color: var(--neon-pink); font-weight: 700; }
 
-        .header .hosts span {
-            color: var(--neon-pink);
-            font-weight: bold;
-        }
-
+        /* ── Event Info ── */
         .event-info {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-            padding: 20px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            width: 100%;
-            max-width: 900px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            width: 100%; max-width: 900px;
         }
 
         .info-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 20px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-            border: 1px solid rgba(157, 0, 255, 0.3);
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px 18px;
+            background: rgba(0,0,0,0.35);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(157,0,255,0.2);
+            transition: border-color 0.3s, transform 0.2s;
         }
+        .info-item:hover { border-color: rgba(157,0,255,0.5); transform: translateY(-2px); }
+        .info-item .icon { font-size: 1.6rem; flex-shrink: 0; filter: drop-shadow(0 0 6px currentColor); }
+        .info-item .text { font-size: 0.88rem; line-height: 1.4; }
+        .info-item .text strong { color: var(--neon-green); display: block; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; letter-spacing: 0.5px; }
 
-        .info-item .icon { font-size: 1.5rem; }
-
-        .info-item .text { font-size: 0.9rem; }
-
-        .info-item .text strong {
-            color: var(--neon-green);
-            display: block;
-            font-family: 'Orbitron', sans-serif;
+        /* ── Platform Badges ── */
+        .platforms-section {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 8px; width: 100%; max-width: 700px;
         }
+        .platform-badge {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.65);
+            display: flex; align-items: center; gap: 6px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .platform-badge:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.9); }
+        .platform-badge .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .platform-badge:nth-child(1) .dot { background: #1b9aaa; box-shadow: 0 0 6px #1b9aaa; }
+        .platform-badge:nth-child(2) .dot { background: #107c10; box-shadow: 0 0 6px #107c10; }
+        .platform-badge:nth-child(3) .dot { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
+        .platform-badge:nth-child(4) .dot { background: #00aeff; box-shadow: 0 0 6px #00aeff; }
+        .platform-badge:nth-child(5) .dot { background: #ffd700; box-shadow: 0 0 6px #ffd700; }
+        .platform-badge:nth-child(6) .dot { background: #a0c020; box-shadow: 0 0 6px #a0c020; }
 
+        /* ── How It Works ── */
         .rules-section {
-            width: 100%;
-            max-width: 900px;
-            background: linear-gradient(135deg, rgba(0, 168, 255, 0.1), rgba(157, 0, 255, 0.1));
-            border: 1px solid rgba(0, 168, 255, 0.3);
-            border-radius: 15px;
-            padding: 25px;
+            background: linear-gradient(135deg, rgba(0,168,255,0.07), rgba(157,0,255,0.07));
+            border-color: rgba(0,168,255,0.25);
         }
-
-        .rules-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            color: var(--neon-blue);
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .rules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-
+        .rules-section .section-title { color: var(--neon-blue); }
+        .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .rule-item {
-            display: flex;
-            gap: 12px;
-            padding: 12px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
+            display: flex; gap: 14px; padding: 14px;
+            background: rgba(0,0,0,0.2); border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.2s, border-color 0.2s;
         }
-
-        .rule-number {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 900;
-            color: var(--neon-purple);
-            opacity: 0.6;
-            line-height: 1;
-        }
-
-        .rule-text {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.8);
-            line-height: 1.4;
-        }
-
+        .rule-item:hover { background: rgba(0,168,255,0.06); border-color: rgba(0,168,255,0.2); }
+        .rule-number { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--neon-purple); opacity: 0.5; line-height: 1; flex-shrink: 0; }
+        .rule-text { font-size: 0.88rem; color: rgba(255,255,255,0.78); line-height: 1.5; }
         .rule-text strong { color: var(--neon-cyan); }
 
-        .sponsors-section {
-            width: 100%;
-            max-width: 900px;
-        }
-
+        /* ── Power-Ups ── */
+        .sponsors-section { width: 100%; max-width: 900px; }
         .sponsors-title {
             font-family: 'Orbitron', sans-serif;
             text-align: center;
-            font-size: 1rem;
+            font-size: 0.85rem;
             color: var(--neon-orange);
-            margin-bottom: 15px;
-            letter-spacing: 3px;
+            margin-bottom: 14px;
+            letter-spacing: 4px;
             text-transform: uppercase;
         }
-
-        .sponsors-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-        }
-
+        .sponsors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
         .sponsor-card {
-            background: linear-gradient(135deg, rgba(30, 30, 50, 0.9), rgba(20, 20, 35, 0.9));
+            background: linear-gradient(145deg, rgba(28,28,48,0.95), rgba(18,18,35,0.95));
             backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            border-radius: var(--radius-md);
+            padding: 22px 16px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            border: 1px solid rgba(255,255,255,0.07);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            position: relative; overflow: hidden; cursor: default;
         }
-
         .sponsor-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(from 0deg, transparent, var(--neon-cyan), transparent 30%);
-            animation: rotateBorder 4s linear infinite;
-            opacity: 0;
-            transition: opacity 0.3s;
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.07) 0%, transparent 70%);
+            opacity: 0; transition: opacity 0.3s;
         }
-
         .sponsor-card:hover::before { opacity: 1; }
-
-        .sponsor-card::after {
-            content: '';
-            position: absolute;
-            inset: 2px;
-            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95), rgba(20, 20, 35, 0.95));
-            border-radius: 13px;
-            z-index: 0;
-        }
-
-        @keyframes rotateBorder { 100% { transform: rotate(360deg); } }
-
-        .sponsor-card > * { position: relative; z-index: 1; }
-
-        .sponsor-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
-        }
-
-        .sponsor-icon {
-            font-size: 3rem;
-            filter: drop-shadow(0 0 10px currentColor);
-        }
-
+        .sponsor-card:hover { transform: translateY(-6px); box-shadow: 0 14px 40px rgba(0,0,0,0.4); }
+        .sponsor-card:nth-child(1):hover { border-color: rgba(0,255,136,0.4); box-shadow: 0 14px 40px rgba(0,255,136,0.15); }
+        .sponsor-card:nth-child(2):hover { border-color: rgba(255,204,0,0.4); box-shadow: 0 14px 40px rgba(255,204,0,0.15); }
+        .sponsor-card:nth-child(3):hover { border-color: rgba(255,107,107,0.4); box-shadow: 0 14px 40px rgba(255,107,107,0.15); }
+        .sponsor-card:nth-child(4):hover { border-color: rgba(255,165,0,0.4); box-shadow: 0 14px 40px rgba(255,165,0,0.15); }
+        .sponsor-icon { font-size: 2.8rem; line-height: 1; filter: drop-shadow(0 0 12px currentColor); }
         .sponsor-card:nth-child(1) .sponsor-icon { color: #00ff88; }
         .sponsor-card:nth-child(2) .sponsor-icon { color: #ffcc00; }
         .sponsor-card:nth-child(3) .sponsor-icon { color: #ff6b6b; }
         .sponsor-card:nth-child(4) .sponsor-icon { color: #ffa500; }
+        .sponsor-name { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+        .sponsor-tag { font-size: 0.68rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1.5px; }
 
-        .sponsor-name {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        /* ── What to Bring ── */
+        .bring-section { background: linear-gradient(135deg, rgba(255,107,0,0.07), rgba(255,0,255,0.05)); border-color: rgba(255,107,0,0.2); }
+        .bring-section .section-title { color: var(--neon-orange); }
+        .bring-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .bring-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 12px 14px;
+            background: rgba(0,0,0,0.2);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.87rem; color: rgba(255,255,255,0.78);
+            line-height: 1.4; transition: background 0.2s;
         }
+        .bring-item:hover { background: rgba(255,107,0,0.07); }
+        .bring-item-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+        .bring-item strong { color: var(--neon-orange); display: block; margin-bottom: 2px; }
 
-        .sponsor-tag {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.5);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
+        /* ── Spotify ── */
         .spotify-section {
-            width: 100%;
-            max-width: 600px;
-            background: linear-gradient(135deg, rgba(30, 215, 96, 0.1), rgba(30, 215, 96, 0.05));
-            border: 1px solid rgba(30, 215, 96, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            text-align: center;
+            background: linear-gradient(135deg, rgba(30,215,96,0.08), rgba(30,215,96,0.03));
+            border-color: rgba(30,215,96,0.25);
+            max-width: 600px; text-align: center;
         }
-
-        .spotify-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1rem;
-            color: #1DB954;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .spotify-text {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 15px;
-        }
-
+        .spotify-section .section-title { color: #1DB954; justify-content: center; }
+        .spotify-text { font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-bottom: 18px; }
         .spotify-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 25px;
-            background: #5865F2;
-            color: #fff;
-            text-decoration: none;
-            border-radius: 25px;
-            font-weight: 700;
-            transition: all 0.3s;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 13px 28px;
+            background: #1DB954; color: #000;
+            text-decoration: none; border-radius: 30px;
+            font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            box-shadow: 0 4px 20px rgba(29,185,84,0.3);
         }
+        .spotify-link:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 8px 30px rgba(29,185,84,0.5); background: #1ed760; }
 
-        .spotify-link:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 25px rgba(88, 101, 242, 0.4);
-        }
-
-        .search-section {
-            width: 100%;
-            max-width: 700px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .search-title {
+        /* ── Vote / Search ── */
+        .search-section { width: 100%; max-width: 700px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+        .search-heading {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
             text-align: center;
-            color: #fff;
-            text-shadow: 0 0 20px var(--neon-purple);
-        }
-
-        .voter-info {
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            justify-content: center;
-        }
-
-        .voter-name-input {
-            flex: 1;
-            min-width: 200px;
-            padding: 15px 20px;
-            font-size: 1rem;
-            font-family: 'Roboto', sans-serif;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            color: #fff;
-            outline: none;
-            transition: all 0.3s ease;
-        }
-
-        .voter-name-input:focus { border-color: var(--neon-cyan); }
-        .voter-name-input::placeholder { color: rgba(255, 255, 255, 0.4); }
-
-        .host-toggle {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 20px;
-            background: rgba(255, 215, 0, 0.1);
-            border: 2px solid rgba(255, 215, 0, 0.3);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .host-toggle:hover { background: rgba(255, 215, 0, 0.2); }
-
-        .host-toggle.active {
-            background: rgba(255, 215, 0, 0.3);
-            border-color: var(--gold);
-        }
-
-        .host-toggle input { display: none; }
-
-        .host-toggle .toggle-box {
-            width: 24px;
-            height: 24px;
-            border: 2px solid var(--gold);
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .host-toggle.active .toggle-box { background: var(--gold); }
-
-        .host-toggle .toggle-check {
-            color: var(--dark-bg);
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .host-toggle.active .toggle-check { opacity: 1; }
-
-        .host-toggle .toggle-label {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            color: var(--gold);
-        }
-
-        .host-badge {
-            font-size: 0.7rem;
-            background: var(--gold);
-            color: var(--dark-bg);
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-weight: bold;
-        }
-
-        .search-container {
-            width: 100%;
-            position: relative;
-        }
-
-        .search-input-wrapper {
-            position: relative;
-            width: 100%;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 20px 25px;
-            padding-right: 60px;
-            font-size: 1.1rem;
-            font-family: 'Roboto', sans-serif;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            border: 2px solid rgba(157, 0, 255, 0.5);
-            border-radius: 15px;
-            color: #fff;
-            outline: none;
-            transition: all 0.3s ease;
-        }
-
-        .search-input:focus {
-            border-color: var(--neon-cyan);
-            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3), inset 0 0 30px rgba(0, 255, 255, 0.05);
-        }
-
-        .search-input::placeholder { color: rgba(255, 255, 255, 0.4); }
-
-        .search-icon {
-            position: absolute;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 1.5rem;
-            color: var(--neon-purple);
-            pointer-events: none;
-        }
-
-        .search-hint {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-align: center;
-            margin-top: 8px;
-        }
-
-        .autocomplete-dropdown {
-            position: absolute;
-            top: calc(100% + 5px);
-            left: 0;
-            right: 0;
-            background: rgba(20, 20, 35, 0.98);
-            backdrop-filter: blur(20px);
-            border: 2px solid var(--neon-purple);
-            border-radius: 15px;
-            max-height: 350px;
-            overflow-y: auto;
-            z-index: 100;
-            display: none;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(157, 0, 255, 0.2);
-        }
-
-        .autocomplete-dropdown.active {
-            display: block;
-            animation: dropdownSlide 0.3s ease;
-        }
-
-        @keyframes dropdownSlide {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .autocomplete-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 15px 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .autocomplete-item:last-child { border-bottom: none; }
-
-        .autocomplete-item:hover, .autocomplete-item.selected {
-            background: linear-gradient(90deg, rgba(157, 0, 255, 0.2), rgba(0, 255, 255, 0.1));
-        }
-
-        .autocomplete-item .game-icon {
-            font-size: 1.5rem;
-            width: 40px;
-            text-align: center;
-        }
-
-        .autocomplete-item .game-info { flex: 1; }
-        .autocomplete-item .game-name { font-weight: 700; color: #fff; }
-
-        .autocomplete-item .game-meta {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-top: 3px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .autocomplete-item .duration-badge {
-            font-size: 0.7rem;
-            padding: 2px 8px;
-            background: rgba(0, 255, 136, 0.2);
-            color: var(--neon-green);
-            border-radius: 5px;
-        }
-
-        .autocomplete-item .duration-badge.long {
-            background: rgba(255, 165, 0, 0.2);
-            color: var(--neon-orange);
-        }
-
-        .add-custom-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 15px 20px;
-            background: linear-gradient(90deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 255, 0.05));
-            border-top: 1px solid rgba(0, 255, 136, 0.2);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .add-custom-btn:hover {
-            background: linear-gradient(90deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 255, 0.1));
-        }
-
-        .add-custom-btn .icon { font-size: 1.5rem; color: var(--neon-green); }
-        .add-custom-btn .text { color: var(--neon-green); font-weight: 600; }
-
-        .platform-selection {
-            width: 100%;
-            display: none;
-            flex-direction: column;
-            gap: 15px;
-            padding: 20px;
-            background: var(--glass-bg);
-            border: 2px solid var(--neon-purple);
-            border-radius: 15px;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .platform-selection.active { display: flex; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .platform-selection-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .platform-selection-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
-            color: var(--neon-cyan);
-        }
-
-        .selected-game-name {
-            font-weight: 700;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .platform-options {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .platform-option {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .platform-option:hover { border-color: rgba(255, 255, 255, 0.3); }
-
-        .platform-option.selected {
-            border-color: var(--neon-green);
-            background: rgba(0, 255, 136, 0.1);
-        }
-
-        .platform-option input { display: none; }
-
-        .platform-option .checkbox {
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .platform-option.selected .checkbox {
-            background: var(--neon-green);
-            border-color: var(--neon-green);
-        }
-
-        .platform-option .check-icon {
-            color: var(--dark-bg);
-            font-size: 0.8rem;
-            opacity: 0;
-        }
-
-        .platform-option.selected .check-icon { opacity: 1; }
-        .platform-option .platform-name { font-size: 0.9rem; }
-        .platform-option .platform-icon { font-size: 1.2rem; }
-
-        .duration-input-group {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .duration-label {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .duration-input {
-            width: 100px;
-            padding: 10px 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            color: #fff;
-            font-size: 1rem;
-            text-align: center;
-        }
-
-        .duration-input:focus {
-            outline: none;
-            border-color: var(--neon-cyan);
-        }
-
-        .duration-preset {
-            padding: 8px 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .duration-preset:hover {
-            background: rgba(157, 0, 255, 0.2);
-            border-color: var(--neon-purple);
-            color: #fff;
-        }
-
-        .clear-selection-btn {
-            padding: 8px 15px;
-            background: rgba(255, 100, 100, 0.2);
-            border: 1px solid rgba(255, 100, 100, 0.5);
-            border-radius: 8px;
-            color: #ff6464;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.3s;
-        }
-
-        .clear-selection-btn:hover { background: rgba(255, 100, 100, 0.3); }
-
-        .submit-btn {
-            padding: 18px 50px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
-            border: none;
-            border-radius: 10px;
-            color: #fff;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 30px rgba(157, 0, 255, 0.4);
-        }
-
-        .submit-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .submit-btn:hover::before { left: 100%; }
-
-        .submit-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 40px rgba(157, 0, 255, 0.6);
-        }
-
-        .submit-btn:active { transform: translateY(0); }
-
-        .submit-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .playlist-section {
-            width: 100%;
-            max-width: 900px;
-            margin-top: 30px;
-        }
-
-        .playlist-header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        .playlist-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+            background: linear-gradient(90deg, #fff, var(--neon-cyan));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            filter: drop-shadow(0 0 12px rgba(0,255,255,0.4));
         }
 
-        .playlist-count {
-            background: var(--neon-cyan);
-            color: var(--dark-bg);
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 0.9rem;
+        .voter-info { width: 100%; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .voter-name-input {
+            flex: 1; min-width: 180px;
+            padding: 14px 18px; font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-sm); color: #fff; outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
         }
+        .voter-name-input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 20px rgba(0,255,255,0.15); }
+        .voter-name-input::placeholder { color: rgba(255,255,255,0.3); }
 
-        .playlist-subtitle {
-            width: 100%;
-            text-align: center;
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-bottom: 20px;
+        .host-toggle {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 18px;
+            background: var(--gold-dim);
+            border: 1px solid rgba(255,215,0,0.2);
+            border-radius: var(--radius-sm);
+            cursor: pointer; transition: background 0.2s, border-color 0.2s; user-select: none;
         }
+        .host-toggle:hover { background: rgba(255,215,0,0.15); }
+        .host-toggle.active { background: rgba(255,215,0,0.22); border-color: var(--gold); }
+        .host-toggle input { display: none; }
+        .toggle-box { width: 22px; height: 22px; border: 2px solid var(--gold); border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; flex-shrink: 0; }
+        .host-toggle.active .toggle-box { background: var(--gold); }
+        .toggle-check { color: var(--dark-bg); font-weight: 900; font-size: 0.85rem; opacity: 0; transition: opacity 0.2s; }
+        .host-toggle.active .toggle-check { opacity: 1; }
+        .toggle-label { font-family: 'Orbitron', sans-serif; font-size: 0.78rem; color: var(--gold); letter-spacing: 0.5px; }
+        .host-badge { font-size: 0.65rem; background: var(--gold); color: var(--dark-bg); padding: 2px 8px; border-radius: 10px; font-weight: 900; letter-spacing: 0.5px; }
 
-        .playlist-subtitle strong { color: var(--gold); }
-
-        .playlist-container {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        /* Search input */
+        .search-container { width: 100%; position: relative; }
+        .search-input-wrapper { position: relative; width: 100%; }
+        .search-input {
+            width: 100%; padding: 18px 22px; padding-right: 55px;
+            font-size: 1.05rem; font-family: 'Roboto', sans-serif;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(20px);
+            border: 2px solid rgba(157,0,255,0.4);
+            border-radius: var(--radius-md); color: #fff; outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
         }
+        .search-input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 30px rgba(0,255,255,0.2), inset 0 0 20px rgba(0,255,255,0.03); }
+        .search-input::placeholder { color: rgba(255,255,255,0.3); }
+        .search-icon { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; color: var(--neon-purple); pointer-events: none; }
+        .search-hint { font-size: 0.75rem; color: rgba(255,255,255,0.35); text-align: center; margin-top: 6px; }
 
-        .playlist-empty {
-            text-align: center;
-            padding: 40px;
-            color: rgba(255, 255, 255, 0.4);
-            font-style: italic;
-            background: var(--glass-bg);
-            border-radius: 15px;
-            border: 2px dashed rgba(255, 255, 255, 0.1);
-        }
-
-        .playlist-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 15px 20px;
-            background: linear-gradient(135deg, var(--dark-card), rgba(30, 30, 50, 0.9));
-            border-radius: 12px;
-            border-left: 4px solid var(--neon-cyan);
-            animation: slideInPlaylist 0.5s ease;
-            position: relative;
-            overflow: hidden;
-            flex-wrap: wrap;
-        }
-
-        .playlist-item.in-lineup {
-            border-left-color: var(--gold);
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(30, 30, 50, 0.9));
-        }
-
-        .playlist-item::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, rgba(0, 255, 255, 0.1), transparent);
-            transform: translateX(-100%);
-            animation: shineEffect 0.8s ease forwards;
-        }
-
-        @keyframes slideInPlaylist {
-            from { opacity: 0; transform: translateX(-50px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        @keyframes shineEffect { to { transform: translateX(100%); } }
-
-        .playlist-item .rank {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 900;
-            color: var(--neon-pink);
-            min-width: 35px;
-            text-shadow: 0 0 10px var(--neon-pink);
-        }
-
-        .playlist-item.in-lineup .rank {
-            color: var(--gold);
-            text-shadow: 0 0 10px var(--gold);
-        }
-
-        .playlist-item .lineup-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 0.65rem;
-            padding: 3px 8px;
-            background: var(--gold);
-            color: var(--dark-bg);
-            border-radius: 10px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-        }
-
-        .playlist-item .game-icon { font-size: 1.8rem; }
-
-        .playlist-item .game-details {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .playlist-item .game-name {
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        .playlist-item .game-meta-row {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 3px;
-        }
-
-        .playlist-item .duration-tag { color: var(--neon-green); }
-
-        .playlist-item .platforms-list {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-            margin-top: 5px;
-        }
-
-        .playlist-item .platform-tag {
-            font-size: 0.65rem;
-            padding: 2px 8px;
-            background: rgba(0, 168, 255, 0.2);
-            color: var(--neon-blue);
-            border-radius: 10px;
-        }
-
-        .playlist-item .voters-list {
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.4);
-            margin-top: 5px;
-        }
-
-        .playlist-item .voters-list .host-voter { color: var(--gold); }
-
-        .playlist-item .vote-count {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 15px;
-            background: rgba(255, 0, 255, 0.2);
-            border-radius: 20px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
-            color: var(--neon-pink);
-        }
-
-        .playlist-item .time-slot {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .playlist-item .time-slot-label {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.4);
-            text-transform: uppercase;
-        }
-
-        .playlist-item .time-slot-btn {
-            padding: 6px 12px;
-            background: rgba(0, 255, 136, 0.2);
-            border: 1px solid var(--neon-green);
-            border-radius: 8px;
-            color: var(--neon-green);
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .playlist-item .time-slot-btn:hover { background: rgba(0, 255, 136, 0.3); }
-
-        .playlist-item .time-slot-btn.assigned {
-            background: var(--neon-green);
-            color: var(--dark-bg);
-            font-weight: 700;
-        }
-
-        .playlist-item .remove-btn {
-            background: transparent;
-            border: none;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 5px;
-            transition: all 0.3s;
-        }
-
-        .playlist-item .remove-btn:hover {
-            color: #ff6464;
-            transform: scale(1.2);
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal-content {
-            background: linear-gradient(135deg, rgba(30, 30, 50, 0.98), rgba(20, 20, 35, 0.98));
+        /* Autocomplete */
+        .autocomplete-dropdown {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+            background: rgba(14,14,28,0.98); backdrop-filter: blur(20px);
             border: 2px solid var(--neon-purple);
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            animation: modalSlide 0.3s ease;
+            border-radius: var(--radius-md);
+            max-height: 360px; overflow-y: auto;
+            z-index: 100; display: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(157,0,255,0.15);
         }
+        .autocomplete-dropdown.active { display: block; animation: dropdownFade 0.2s ease; }
+        @keyframes dropdownFade { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .autocomplete-item { display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; transition: background 0.15s; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .autocomplete-item:last-child { border-bottom: none; }
+        .autocomplete-item:hover, .autocomplete-item.selected { background: linear-gradient(90deg, rgba(157,0,255,0.18), rgba(0,255,255,0.06)); }
+        .autocomplete-item .game-icon { font-size: 1.5rem; width: 38px; text-align: center; flex-shrink: 0; }
+        .autocomplete-item .game-info { flex: 1; min-width: 0; }
+        .autocomplete-item .game-name { font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .autocomplete-item .game-meta { font-size: 0.78rem; color: rgba(255,255,255,0.45); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .autocomplete-item .duration-badge { font-size: 0.68rem; padding: 2px 7px; background: rgba(0,255,136,0.15); color: var(--neon-green); border-radius: 4px; }
+        .autocomplete-item .duration-badge.long { background: rgba(255,165,0,0.15); color: var(--neon-orange); }
+        .add-custom-btn { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: linear-gradient(90deg, rgba(0,255,136,0.08), rgba(0,255,255,0.04)); border-top: 1px solid rgba(0,255,136,0.15); cursor: pointer; transition: background 0.2s; }
+        .add-custom-btn:hover { background: linear-gradient(90deg, rgba(0,255,136,0.15), rgba(0,255,255,0.08)); }
+        .add-custom-btn .icon { font-size: 1.3rem; color: var(--neon-green); }
+        .add-custom-btn .text { color: var(--neon-green); font-weight: 600; font-size: 0.9rem; }
 
-        @keyframes modalSlide {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
+        /* Platform selection */
+        .platform-selection { width: 100%; display: none; flex-direction: column; gap: 16px; padding: 20px; background: rgba(0,0,0,0.3); border: 2px solid rgba(157,0,255,0.4); border-radius: var(--radius-md); animation: fadeUp 0.25s ease; }
+        .platform-selection.active { display: flex; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .platform-selection-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+        .platform-selection-title { font-family: 'Orbitron', sans-serif; font-size: 0.78rem; color: var(--neon-cyan); margin-bottom: 4px; letter-spacing: 1px; }
+        .selected-game-name { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; }
+        .platform-options { display: flex; flex-wrap: wrap; gap: 8px; }
+        .platform-option { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+        .platform-option:hover { border-color: rgba(255,255,255,0.25); }
+        .platform-option.selected { border-color: var(--neon-green); background: rgba(0,255,136,0.1); }
+        .platform-option input { display: none; }
+        .checkbox { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,0.25); border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s; flex-shrink: 0; }
+        .platform-option.selected .checkbox { background: var(--neon-green); border-color: var(--neon-green); }
+        .check-icon { color: var(--dark-bg); font-size: 0.75rem; opacity: 0; transition: opacity 0.2s; }
+        .platform-option.selected .check-icon { opacity: 1; }
+        .platform-option .platform-name { font-size: 0.88rem; }
+        .platform-option .platform-icon { font-size: 1.1rem; }
+        .duration-input-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .duration-label { font-size: 0.88rem; color: rgba(255,255,255,0.6); }
+        .duration-input { width: 90px; padding: 9px 12px; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.15); border-radius: var(--radius-sm); color: #fff; font-size: 0.95rem; text-align: center; transition: border-color 0.2s; }
+        .duration-input:focus { outline: none; border-color: var(--neon-cyan); }
+        .duration-preset { padding: 7px 13px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; color: rgba(255,255,255,0.65); font-size: 0.78rem; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+        .duration-preset:hover { background: rgba(157,0,255,0.18); border-color: var(--neon-purple); color: #fff; }
+        .clear-selection-btn { padding: 8px 14px; background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.3); border-radius: var(--radius-sm); color: #ff6464; cursor: pointer; font-size: 0.82rem; transition: background 0.2s; align-self: flex-start; }
+        .clear-selection-btn:hover { background: rgba(255,80,80,0.22); }
 
-        .modal-title {
+        /* Submit button */
+        .submit-btn {
+            padding: 16px 48px;
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.3rem;
-            color: var(--neon-cyan);
-            margin-bottom: 20px;
-            text-align: center;
+            font-size: 0.95rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            border: none; border-radius: var(--radius-sm); color: #fff;
+            cursor: pointer; position: relative; overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 24px rgba(157,0,255,0.4);
         }
+        .submit-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); transition: left 0.45s; }
+        .submit-btn:hover::after { left: 100%; }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(157,0,255,0.6); }
+        .submit-btn:active { transform: translateY(-1px); }
+        .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        .time-slots-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 10px;
-            margin-bottom: 20px;
+        /* ── Playlist ── */
+        .playlist-section { width: 100%; max-width: 900px; }
+        .playlist-header { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
+        .playlist-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
-
-        .time-slot-option {
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
+        .playlist-count { background: var(--neon-cyan); color: var(--dark-bg); padding: 4px 14px; border-radius: 20px; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 0.85rem; }
+        .playlist-subtitle { width: 100%; text-align: center; font-size: 0.82rem; color: rgba(255,255,255,0.42); margin-bottom: 18px; }
+        .playlist-subtitle strong { color: var(--gold); }
+        .playlist-container { display: flex; flex-direction: column; gap: 10px; }
+        .playlist-empty { text-align: center; padding: 50px 20px; color: rgba(255,255,255,0.35); font-style: italic; background: var(--glass-bg); border-radius: var(--radius-md); border: 2px dashed rgba(255,255,255,0.08); font-size: 1rem; }
+        .playlist-item {
+            display: grid; grid-template-columns: 40px 1fr auto;
+            align-items: center; gap: 14px; padding: 16px 18px;
+            background: linear-gradient(135deg, rgba(18,18,34,0.95), rgba(24,24,44,0.95));
+            border-radius: var(--radius-md); border-left: 4px solid var(--neon-cyan);
+            animation: slideIn 0.4s ease both; position: relative; overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
+        .playlist-item:hover { transform: translateX(4px); box-shadow: -4px 0 20px rgba(0,255,255,0.1); }
+        .playlist-item.in-lineup { border-left-color: var(--gold); background: linear-gradient(135deg, rgba(255,215,0,0.07), rgba(24,24,44,0.95)); }
+        .playlist-item.in-lineup:hover { box-shadow: -4px 0 20px rgba(255,215,0,0.15); }
+        .playlist-item::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,255,255,0.06), transparent 40%); opacity: 0; animation: shimmer 0.7s ease 0.1s both; }
+        .playlist-item.in-lineup::before { background: linear-gradient(90deg, rgba(255,215,0,0.06), transparent 40%); }
+        @keyframes shimmer { 0% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        .playlist-item .rank { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 900; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); text-align: center; }
+        .playlist-item.in-lineup .rank { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+        .playlist-item .lineup-badge { position: absolute; top: 8px; right: 10px; font-size: 0.6rem; padding: 2px 8px; background: var(--gold); color: var(--dark-bg); border-radius: 10px; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 0.5px; }
+        .item-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .playlist-item .game-icon { font-size: 1.7rem; flex-shrink: 0; }
+        .game-details { min-width: 0; }
+        .game-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .game-meta-row { font-size: 0.76rem; color: rgba(255,255,255,0.45); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+        .duration-tag { color: var(--neon-green); }
+        .platforms-list { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+        .platform-tag { font-size: 0.62rem; padding: 2px 7px; background: rgba(0,168,255,0.15); color: var(--neon-blue); border-radius: 8px; }
+        .voters-list { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+        .voters-list .host-voter { color: var(--gold); }
+        .item-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+        .vote-count { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,0,255,0.15); border-radius: 20px; font-family: 'Orbitron', sans-serif; font-size: 0.82rem; color: var(--neon-pink); white-space: nowrap; }
+        .time-slot-wrapper { display: flex; align-items: center; gap: 8px; }
+        .time-slot-label { font-size: 0.68rem; color: rgba(255,255,255,0.35); }
+        .time-slot-btn { padding: 5px 11px; background: rgba(0,255,136,0.15); border: 1px solid var(--neon-green); border-radius: 6px; color: var(--neon-green); font-size: 0.75rem; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+        .time-slot-btn:hover { background: rgba(0,255,136,0.25); }
+        .time-slot-btn.assigned { background: var(--neon-green); color: var(--dark-bg); font-weight: 700; }
+        .remove-btn { background: transparent; border: none; color: rgba(255,255,255,0.2); font-size: 1.1rem; cursor: pointer; padding: 4px 6px; border-radius: 4px; transition: color 0.2s, background 0.2s; line-height: 1; }
+        .remove-btn:hover { color: #ff6464; background: rgba(255,100,100,0.1); }
 
-        .time-slot-option:hover:not(.taken) {
-            border-color: var(--neon-cyan);
-            background: rgba(0, 255, 255, 0.1);
-        }
-
-        .time-slot-option.taken {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
+        /* ── Time Slot Modal ── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: linear-gradient(135deg, rgba(22,22,40,0.99), rgba(14,14,28,0.99)); border: 2px solid var(--neon-purple); border-radius: var(--radius-lg); padding: 28px; max-width: 480px; width: 100%; animation: modalPop 0.25s ease; box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(157,0,255,0.15); }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--neon-cyan); margin-bottom: 20px; text-align: center; }
+        .time-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .time-slot-option { padding: 14px 10px; background: rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+        .time-slot-option:hover:not(.taken) { border-color: var(--neon-cyan); background: rgba(0,255,255,0.08); }
+        .time-slot-option.taken { opacity: 0.35; cursor: not-allowed; }
         .time-slot-option.taken .slot-time { text-decoration: line-through; }
+        .slot-time { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--neon-green); }
+        .slot-game { font-size: 0.68rem; color: rgba(255,255,255,0.45); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .modal-close { display: block; width: 100%; padding: 11px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius-sm); color: #fff; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+        .modal-close:hover { background: rgba(255,255,255,0.14); }
 
-        .time-slot-option .slot-time {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            color: var(--neon-green);
-        }
-
-        .time-slot-option .slot-game {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-top: 5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .modal-close {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            color: #fff;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-        }
-
-        .modal-close:hover { background: rgba(255, 255, 255, 0.2); }
-
+        /* ── Toast ── */
         .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            padding: 15px 30px;
+            position: fixed; bottom: 28px; right: 20px;
+            padding: 14px 26px;
             background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
             color: var(--dark-bg);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            border-radius: 10px;
-            transform: translateX(150%);
-            transition: transform 0.4s ease;
-            z-index: 1000;
-            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.4);
+            font-family: 'Orbitron', sans-serif; font-weight: 900;
+            font-size: 0.88rem; letter-spacing: 0.5px;
+            border-radius: var(--radius-sm);
+            transform: translateX(calc(100% + 20px));
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2000;
+            box-shadow: 0 8px 30px rgba(0,255,136,0.4);
+            max-width: calc(100vw - 40px);
         }
-
         .toast.show { transform: translateX(0); }
+        .toast.error {
+            background: linear-gradient(135deg, #ff4444, #ff8800);
+            box-shadow: 0 8px 30px rgba(255,68,68,0.4);
+        }
 
-        .platforms-section {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
+        /* ── Footer ── */
+        .footer {
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-md) 16px;
+            text-align: center;
+            color: rgba(255,255,255,0.28);
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .footer .heart { color: var(--neon-pink); display: inline-block; animation: heartbeat 1.2s ease-in-out infinite; }
+        .footer-tagline { font-family: 'Orbitron', sans-serif; font-size: 0.68rem; letter-spacing: 2px; color: rgba(255,255,255,0.18); margin-top: 8px; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } 60% { transform: scale(1.1); } }
+        .admin-footer-link {
+            display: inline-block;
             margin-top: 10px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.72rem;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 2px;
+            font-family: 'Orbitron', sans-serif;
+            transition: color 0.2s;
+            border: none; background: none; padding: 0;
+        }
+        .admin-footer-link:hover { color: var(--neon-purple); }
+        .admin-footer-link.active { color: var(--neon-pink); }
+
+        /* ── Admin Sign-In Modal ── */
+        .signin-modal {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.88);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1100; padding: 20px;
+            backdrop-filter: blur(6px);
+        }
+        .signin-modal.active { display: flex; }
+        .signin-content {
+            background: linear-gradient(135deg, rgba(20,20,40,0.99), rgba(10,10,25,0.99));
+            border: 2px solid var(--neon-purple);
+            border-radius: var(--radius-lg);
+            padding: 36px 28px;
+            max-width: 420px; width: 100%;
+            text-align: center;
+            animation: modalPop 0.25s ease;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 50px rgba(157,0,255,0.2);
+        }
+        .signin-icon { font-size: 3rem; margin-bottom: 12px; }
+        .signin-title { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--neon-cyan); margin-bottom: 8px; }
+        .signin-subtitle { font-size: 0.88rem; color: rgba(255,255,255,0.5); margin-bottom: 28px; line-height: 1.5; }
+        .google-signin-wrapper { display: flex; justify-content: center; margin-bottom: 20px; }
+        .signin-cancel { padding: 10px 24px; background: transparent; border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius-sm); color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.85rem; transition: background 0.2s; }
+        .signin-cancel:hover { background: rgba(255,255,255,0.06); }
+
+        /* ── Admin Panel ── */
+        .admin-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none; z-index: 1200;
+            backdrop-filter: blur(3px);
+            transition: opacity 0.3s;
+        }
+        .admin-overlay.active { display: block; }
+        .admin-panel {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: min(480px, 100vw);
+            background: linear-gradient(180deg, rgba(12,12,28,0.99) 0%, rgba(8,8,18,0.99) 100%);
+            border-left: 2px solid var(--neon-purple);
+            z-index: 1300;
+            display: flex; flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -20px 0 60px rgba(0,0,0,0.5);
+        }
+        .admin-panel.open { transform: translateX(0); }
+        .admin-panel-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            background: rgba(157,0,255,0.08);
+            flex-shrink: 0;
+        }
+        .admin-panel-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--neon-purple); letter-spacing: 1px; }
+        .admin-panel-badge { font-size: 0.68rem; padding: 3px 10px; background: rgba(157,0,255,0.2); border: 1px solid rgba(157,0,255,0.4); border-radius: 20px; color: var(--neon-purple); font-family: 'Orbitron', sans-serif; }
+        .admin-close-btn { background: transparent; border: none; color: rgba(255,255,255,0.4); font-size: 1.4rem; cursor: pointer; padding: 4px 8px; transition: color 0.2s; line-height: 1; }
+        .admin-close-btn:hover { color: #fff; }
+        .admin-panel-body { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+        .admin-email-display { font-size: 0.78rem; color: rgba(255,255,255,0.4); text-align: center; padding: 8px; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); font-family: monospace; }
+
+        .admin-section-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--neon-cyan); opacity: 0.7;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0,255,255,0.1);
         }
 
-        .platform-badge {
-            padding: 8px 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .admin-field { display: flex; flex-direction: column; gap: 6px; }
+        .admin-field label { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+        .admin-input {
+            padding: 11px 14px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-sm);
+            color: #fff; font-size: 0.9rem;
+            font-family: 'Roboto', sans-serif;
+            outline: none; transition: border-color 0.2s;
         }
+        .admin-input:focus { border-color: var(--neon-purple); }
+        .admin-input::placeholder { color: rgba(255,255,255,0.25); }
 
-        .platform-badge .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
+        .admin-btn {
+            padding: 11px 18px;
+            border: none; border-radius: var(--radius-sm);
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem;
+            font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+            cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+            width: 100%;
         }
+        .admin-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+        .admin-btn:active { transform: translateY(0); }
+        .admin-btn-primary { background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)); color: #fff; }
+        .admin-btn-success { background: linear-gradient(135deg, #00cc66, #00ff88); color: var(--dark-bg); }
+        .admin-btn-danger { background: linear-gradient(135deg, #cc2222, #ff4444); color: #fff; }
+        .admin-btn-export { background: linear-gradient(135deg, #0066cc, #00aaff); color: #fff; }
+        .admin-btn-signout { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); }
 
-        .platform-badge:nth-child(1) .dot { background: #1b9aaa; }
-        .platform-badge:nth-child(2) .dot { background: #107c10; }
-        .platform-badge:nth-child(3) .dot { background: #ff4444; }
-        .platform-badge:nth-child(4) .dot { background: #00aeff; }
-        .platform-badge:nth-child(5) .dot { background: #ffd700; }
+        .admin-custom-game-row { display: flex; gap: 8px; }
+        .admin-custom-game-row .admin-input { flex: 1; }
+        .admin-custom-game-row .admin-btn { width: auto; padding: 11px 16px; }
 
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
-        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 10px; }
+        .custom-games-list { display: flex; flex-direction: column; gap: 6px; }
+        .custom-game-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(0,255,136,0.06); border: 1px solid rgba(0,255,136,0.15); border-radius: var(--radius-sm); font-size: 0.85rem; }
+        .custom-game-item .remove-custom { background: transparent; border: none; color: rgba(255,80,80,0.5); cursor: pointer; font-size: 1rem; padding: 2px 4px; transition: color 0.2s; }
+        .custom-game-item .remove-custom:hover { color: #ff6464; }
+        .no-custom-games { font-size: 0.8rem; color: rgba(255,255,255,0.3); text-align: center; padding: 12px; font-style: italic; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 6px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--neon-pink); }
 
-        .footer {
-            margin-top: 50px;
-            padding: 30px;
-            text-align: center;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.9rem;
+        /* ── Responsive ── */
+        @media (max-width: 900px) { :root { --spacing-lg: 30px; } .sponsors-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) {
+            :root { --spacing-md: 18px; --spacing-lg: 24px; }
+            .header h1 { font-size: clamp(1.9rem, 12vw, 3rem); letter-spacing: 2px; }
+            .header-divider-line { width: 50px; }
+            .event-info { grid-template-columns: repeat(2, 1fr); }
+            .rules-grid, .bring-grid { grid-template-columns: 1fr; }
+            .sponsors-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .sponsor-card { padding: 16px 12px; }
+            .sponsor-icon { font-size: 2.2rem; }
+            .voter-info { flex-direction: column; }
+            .voter-name-input { min-width: unset; }
+            .playlist-item { grid-template-columns: 36px 1fr; grid-template-rows: auto auto; }
+            .item-actions { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; margin-top: 4px; }
+            .time-slot-wrapper { gap: 6px; }
+            .voters-list { max-width: 100%; }
+            .submit-btn { padding: 14px 32px; font-size: 0.88rem; }
+            .toast { bottom: 16px; right: 16px; font-size: 0.8rem; padding: 12px 20px; }
+            .platform-options { gap: 6px; }
+            .platform-option { padding: 8px 10px; }
+            .platform-option .platform-name { font-size: 0.8rem; }
+            .duration-input-group { flex-wrap: wrap; gap: 8px; }
+            .admin-panel { width: 100vw; }
         }
-
-        .footer .heart {
-            color: var(--neon-pink);
-            animation: heartbeat 1s infinite;
-        }
-
-        @keyframes heartbeat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-        }
-
-        @media (max-width: 768px) {
-            .header h1 { font-size: 1.6rem; }
+        @media (max-width: 420px) {
+            .container { padding: 14px 12px; }
+            .event-info { grid-template-columns: 1fr; }
+            .info-item { padding: 13px 14px; }
+            .header-meta { gap: 8px; }
+            .date-badge, .host-badge-header { font-size: 0.73rem; padding: 6px 14px; }
             .sponsors-grid { grid-template-columns: repeat(2, 1fr); }
-            .event-info { flex-direction: column; align-items: stretch; }
-            .info-item { justify-content: center; }
-            .rules-grid { grid-template-columns: 1fr; }
-            .playlist-item { flex-direction: column; align-items: flex-start; }
-            .playlist-item .vote-count { margin-top: 10px; }
         }
+
+        /* ── Glow helpers ── */
+        .glow-pink  { filter: drop-shadow(0 0 8px var(--neon-pink)); }
+        .glow-cyan  { filter: drop-shadow(0 0 8px var(--neon-cyan)); }
+        .glow-green { filter: drop-shadow(0 0 8px var(--neon-green)); }
     </style>
 </head>
 <body>
     <div class="particles" id="particles"></div>
+
     <div class="container">
+
+        <!-- ── HEADER ── -->
         <header class="header">
-            <h1>🎮 LAN-O-RAMA 🎮</h1>
-            <p class="subtitle">⚡ THE ULTIMATE GAMING EXPERIENCE ⚡</p>
-            <div class="date-badge">❄️ January 2025 ❄️</div>
-            <p class="hosts">Hosted by <span>Sam</span> & <span>Garret</span></p>
+            <p class="header-eyebrow" id="headerEyebrow">🕹️ PC LAN Party 🕹️</p>
+            <h1 id="headerTitle" data-text="LAN-O-RAMA">LAN-O-RAMA</h1>
+            <div class="header-divider">
+                <div class="header-divider-line"></div>
+                <span class="header-divider-icon">⚡</span>
+                <div class="header-divider-line right"></div>
+            </div>
+            <p class="subtitle">The Ultimate PC LAN Party Experience</p>
+            <div class="header-meta">
+                <span class="date-badge" id="headerDateBadge">❄️ January 2025</span>
+                <span class="host-badge-header">Hosted by <span id="headerHostName">Travis</span></span>
+            </div>
         </header>
 
+        <!-- ── EVENT INFO ── -->
         <div class="event-info">
             <div class="info-item">
-                <span class="icon">📍</span>
-                <div class="text">
-                    <strong>Calgary, Alberta</strong>
-                    <span>The Battleground</span>
-                </div>
+                <span class="icon">🖥️</span>
+                <div class="text"><strong>Bring Your Rig</strong>PC Gaming Only — LAN Ready</div>
             </div>
             <div class="info-item">
                 <span class="icon">🕒</span>
-                <div class="text">
-                    <strong>3 PM → Early AM</strong>
-                    <span>~2 Hour Rotations</span>
-                </div>
-            </div>
-            <div class="info-item">
-                <span class="icon">🎂</span>
-                <div class="text">
-                    <strong>Birthday Bash!</strong>
-                    <span>Host's Call, Your Votes</span>
-                </div>
+                <div class="text"><strong>3 PM → Early AM</strong>~2 Hour Rotations</div>
             </div>
             <div class="info-item">
                 <span class="icon">🏆</span>
-                <div class="text">
-                    <strong>Top 6 Games</strong>
-                    <span>Make the Lineup</span>
-                </div>
+                <div class="text"><strong id="infoLineupCount">Top 6 Games</strong>Make the Lineup</div>
+            </div>
+            <div class="info-item">
+                <span class="icon">🎮</span>
+                <div class="text"><strong>Top Games Win</strong>Host's Call, Your Votes</div>
             </div>
         </div>
 
+        <!-- ── PLATFORM BADGES ── -->
         <div class="platforms-section">
             <div class="platform-badge"><span class="dot"></span> Steam</div>
             <div class="platform-badge"><span class="dot"></span> Game Pass</div>
             <div class="platform-badge"><span class="dot"></span> EA App</div>
             <div class="platform-badge"><span class="dot"></span> Battle.net</div>
             <div class="platform-badge"><span class="dot"></span> Epic Games</div>
+            <div class="platform-badge"><span class="dot"></span> GOG</div>
         </div>
 
-        <section class="rules-section">
-            <h3 class="rules-title">📋 How It Works</h3>
+        <!-- ── HOW IT WORKS ── -->
+        <section class="section-card rules-section">
+            <p class="section-label">The Rules</p>
+            <h3 class="section-title">📋 How It Works</h3>
             <div class="rules-grid">
                 <div class="rule-item">
                     <span class="rule-number">01</span>
-                    <p class="rule-text">Each guest submits <strong>one game</strong> they want to play. The <strong>top 6 voted</strong> games make the lineup.</p>
+                    <p class="rule-text">Each guest submits <strong>one game</strong> they want to play. The <strong>top voted</strong> games make the lineup — make sure it's installed and ready!</p>
                 </div>
                 <div class="rule-item">
                     <span class="rule-number">02</span>
-                    <p class="rule-text">Birthday person/Host votes count <strong>1.5× weight</strong>—they get final say, but they value your picks!</p>
+                    <p class="rule-text">Host votes count <strong>1.5× weight</strong> — they get final say, but they value your picks! PC games only — no emulators unless agreed beforehand.</p>
                 </div>
                 <div class="rule-item">
                     <span class="rule-number">03</span>
-                    <p class="rule-text">Each game gets a <strong>~2 hour slot</strong>. RTS & strategy games get multiple rounds so everyone can learn & improve.</p>
+                    <p class="rule-text">Each game gets a <strong>~2 hour slot</strong>. RTS & strategy games get multiple rounds so everyone can learn the build orders and talk trash.</p>
                 </div>
                 <div class="rule-item">
                     <span class="rule-number">04</span>
-                    <p class="rule-text">Winners <strong>pick their time slot</strong> in rank order—or we randomize to keep everyone on their toes! 🎲</p>
+                    <p class="rule-text">Winners <strong>pick their time slot</strong> in rank order — or we randomize. <strong>Pre-download</strong> your nominated game before arriving!</p>
                 </div>
             </div>
         </section>
 
+        <!-- ── WHAT TO BRING ── -->
+        <section class="section-card bring-section">
+            <p class="section-label">Checklist</p>
+            <h3 class="section-title">🎒 What to Bring</h3>
+            <div class="bring-grid">
+                <div class="bring-item">
+                    <span class="bring-item-icon">🖥️</span>
+                    <div><strong>Your PC or Laptop</strong>Whatever you game on — desktop towers welcome</div>
+                </div>
+                <div class="bring-item">
+                    <span class="bring-item-icon">🖱️</span>
+                    <div><strong>Peripherals</strong>Mouse, keyboard, headset — your full setup</div>
+                </div>
+                <div class="bring-item">
+                    <span class="bring-item-icon">🔌</span>
+                    <div><strong>Power & Cables</strong>Power strip, ethernet cable, display cable</div>
+                </div>
+                <div class="bring-item">
+                    <span class="bring-item-icon">⬇️</span>
+                    <div><strong>Pre-Downloaded Games</strong>No time to download at the LAN — come prepared!</div>
+                </div>
+                <div class="bring-item">
+                    <span class="bring-item-icon">💤</span>
+                    <div><strong>Overnight Gear</strong>Sleeping bag & pillow if you're staying late</div>
+                </div>
+                <div class="bring-item">
+                    <span class="bring-item-icon">😤</span>
+                    <div><strong>Trash Talk</strong>Leave the excuses at home, bring the banter</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── POWER-UPS ── -->
         <section class="sponsors-section">
-            <h3 class="sponsors-title">⚡ Power-Ups & Consumables ⚡</h3>
+            <h3 class="sponsors-title">⚡ Power-Ups &amp; Consumables ⚡</h3>
             <div class="sponsors-grid">
-                <div class="sponsor-card">
-                    <div class="sponsor-icon">⚡</div>
-                    <span class="sponsor-name">GFuel</span>
-                    <span class="sponsor-tag">+50 Energy</span>
-                </div>
-                <div class="sponsor-card">
-                    <div class="sponsor-icon">🥔</div>
-                    <span class="sponsor-name">Potato Chips</span>
-                    <span class="sponsor-tag">+25 Crunch</span>
-                </div>
-                <div class="sponsor-card">
-                    <div class="sponsor-icon">🍕</div>
-                    <span class="sponsor-name">Pizza</span>
-                    <span class="sponsor-tag">+100 Satisfaction</span>
-                </div>
-                <div class="sponsor-card">
-                    <div class="sponsor-icon">🍺</div>
-                    <span class="sponsor-name">Brewhouse Beer</span>
-                    <span class="sponsor-tag">+30 Social</span>
-                </div>
+                <div class="sponsor-card"><div class="sponsor-icon">⚡</div><span class="sponsor-name">GFuel</span><span class="sponsor-tag">+50 Energy</span></div>
+                <div class="sponsor-card"><div class="sponsor-icon">🥔</div><span class="sponsor-name">Potato Chips</span><span class="sponsor-tag">+25 Crunch</span></div>
+                <div class="sponsor-card"><div class="sponsor-icon">🍕</div><span class="sponsor-name">Pizza</span><span class="sponsor-tag">+100 Satisfaction</span></div>
+                <div class="sponsor-card"><div class="sponsor-icon">🍺</div><span class="sponsor-name">Brewhouse Beer</span><span class="sponsor-tag">+30 Social</span></div>
             </div>
         </section>
 
-        <section class="spotify-section">
-            <h3 class="spotify-title">🎵 Party Playlist</h3>
+        <!-- ── SPOTIFY ── -->
+        <section class="section-card spotify-section">
+            <p class="section-label" style="text-align:center">Communal Playlist</p>
+            <h3 class="section-title">🎵 Party Playlist</h3>
             <p class="spotify-text">Add your bangers to the communal playlist! Everyone's encouraged to contribute.</p>
-            <a href="https://open.spotify.com/playlist/1mom9fvr5XA9OTABZftYjP?si=ab16e4e4bc114a0f&pt=bf92d9dc92bedd8effb52c6eaab8878f" target="_blank" class="spotify-link">
+            <a id="spotifyLink" href="https://open.spotify.com/playlist/1mom9fvr5XA9OTABZftYjP?si=ab16e4e4bc114a0f&pt=bf92d9dc92bedd8effb52c6eaab8878f" target="_blank" rel="noopener" class="spotify-link">
                 🎧 Open Spotify Playlist
             </a>
         </section>
 
+        <!-- ── VOTE FORM ── -->
         <section class="search-section">
-            <h2 class="search-title">🔍 Submit Your Game Vote</h2>
+            <h2 class="search-heading">🔍 Submit Your Game Vote</h2>
             <div class="voter-info">
-                <input type="text" class="voter-name-input" id="voterName" placeholder="Enter your name...">
+                <input type="text" class="voter-name-input" id="voterName" placeholder="Enter your name..." autocomplete="off">
                 <label class="host-toggle" id="hostToggle">
                     <input type="checkbox" id="isHost">
                     <span class="toggle-box"><span class="toggle-check">✓</span></span>
-                    <span class="toggle-label">Birthday/Host</span>
+                    <span class="toggle-label">Host Vote</span>
                     <span class="host-badge">1.5×</span>
                 </label>
             </div>
-
             <div class="search-container">
                 <div class="search-input-wrapper">
                     <input type="text" class="search-input" id="gameSearch" placeholder="Search for a game or type to add custom..." autocomplete="off">
                     <span class="search-icon">🎯</span>
                 </div>
-                <p class="search-hint">Search our database or type any game title to add it manually</p>
+                <p class="search-hint">Search the database or type any game title to add it manually</p>
                 <div class="autocomplete-dropdown" id="autocomplete"></div>
             </div>
-            
             <div class="platform-selection" id="platformSelection">
                 <div class="platform-selection-header">
                     <div>
                         <div class="platform-selection-title">Where do you own this game?</div>
-                        <div class="selected-game-name" id="selectedGameName">
+                        <div class="selected-game-name">
                             <span id="selectedIcon">🎮</span>
                             <span id="selectedName">Game Name</span>
                         </div>
                     </div>
                     <button class="clear-selection-btn" id="clearSelection">✕ Clear</button>
                 </div>
-                
                 <div class="platform-options" id="platformOptions">
                     <label class="platform-option" data-platform="Steam">
                         <input type="checkbox" name="platform" value="Steam">
                         <span class="checkbox"><span class="check-icon">✓</span></span>
-                        <span class="platform-icon">🎮</span>
-                        <span class="platform-name">Steam</span>
+                        <span class="platform-icon">🎮</span><span class="platform-name">Steam</span>
                     </label>
                     <label class="platform-option" data-platform="Game Pass">
                         <input type="checkbox" name="platform" value="Game Pass">
                         <span class="checkbox"><span class="check-icon">✓</span></span>
-                        <span class="platform-icon">🟢</span>
-                        <span class="platform-name">Game Pass</span>
+                        <span class="platform-icon">🟢</span><span class="platform-name">Game Pass</span>
                     </label>
                     <label class="platform-option" data-platform="EA App">
                         <input type="checkbox" name="platform" value="EA App">
                         <span class="checkbox"><span class="check-icon">✓</span></span>
-                        <span class="platform-icon">🔴</span>
-                        <span class="platform-name">EA App</span>
+                        <span class="platform-icon">🔴</span><span class="platform-name">EA App</span>
                     </label>
                     <label class="platform-option" data-platform="Battle.net">
                         <input type="checkbox" name="platform" value="Battle.net">
                         <span class="checkbox"><span class="check-icon">✓</span></span>
-                        <span class="platform-icon">🔵</span>
-                        <span class="platform-name">Battle.net</span>
+                        <span class="platform-icon">🔵</span><span class="platform-name">Battle.net</span>
                     </label>
                     <label class="platform-option" data-platform="Epic Games">
                         <input type="checkbox" name="platform" value="Epic Games">
                         <span class="checkbox"><span class="check-icon">✓</span></span>
-                        <span class="platform-icon">🟡</span>
-                        <span class="platform-name">Epic Games</span>
+                        <span class="platform-icon">🟡</span><span class="platform-name">Epic Games</span>
+                    </label>
+                    <label class="platform-option" data-platform="GOG">
+                        <input type="checkbox" name="platform" value="GOG">
+                        <span class="checkbox"><span class="check-icon">✓</span></span>
+                        <span class="platform-icon">🟤</span><span class="platform-name">GOG</span>
                     </label>
                 </div>
-
                 <div class="duration-input-group">
                     <span class="duration-label">Estimated session length:</span>
                     <input type="number" class="duration-input" id="durationInput" value="120" min="30" max="240"> min
@@ -1400,27 +959,30 @@
                     <button class="duration-preset" data-duration="150">150 min</button>
                 </div>
             </div>
-
             <button class="submit-btn" id="submitBtn" disabled>🚀 Submit Vote</button>
         </section>
 
+        <!-- ── PLAYLIST ── -->
         <section class="playlist-section">
             <div class="playlist-header">
-                <h2 class="playlist-title">🎵 Current Game Votes</h2>
+                <h2 class="playlist-title">🎮 Current Game Votes</h2>
                 <span class="playlist-count" id="playlistCount">0</span>
             </div>
-            <p class="playlist-subtitle">Top <strong>6 games</strong> will be played! Gold border = in the lineup 🏆</p>
+            <p class="playlist-subtitle" id="playlistSubtitle">Top <strong>6 games</strong> will be played! Gold border = in the lineup 🏆</p>
             <div class="playlist-container" id="playlist">
-                <div class="playlist-empty">No games yet! Be the first to add one 🎮</div>
+                <div class="playlist-empty">No games yet! Be the first to submit a vote 🎮</div>
             </div>
         </section>
 
         <footer class="footer">
             <p>Made with <span class="heart">♥</span> for Epic LAN Parties</p>
-            <p style="margin-top: 10px; font-size: 0.8rem;">May your framerates be high and your ping be low! 🎮</p>
+            <p class="footer-tagline">MAY YOUR FRAMERATES BE HIGH AND YOUR PING BE LOW</p>
+            <br>
+            <button class="admin-footer-link" id="adminFooterBtn">⚙ ADMIN</button>
         </footer>
     </div>
 
+    <!-- ── TIME SLOT MODAL ── -->
     <div class="modal-overlay" id="timeSlotModal">
         <div class="modal-content">
             <h3 class="modal-title">🕐 Choose Your Time Slot</h3>
@@ -1429,347 +991,647 @@
         </div>
     </div>
 
+    <!-- ── GOOGLE SIGN-IN MODAL ── -->
+    <div class="signin-modal" id="signinModal">
+        <div class="signin-content">
+            <div class="signin-icon">🔐</div>
+            <h3 class="signin-title">Admin Sign In</h3>
+            <p class="signin-subtitle">Sign in with a whitelisted Google account to access the admin settings panel.</p>
+            <div class="google-signin-wrapper" id="googleSigninBtn"></div>
+            <button class="signin-cancel" id="signinCancel">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ── ADMIN PANEL ── -->
+    <div class="admin-overlay" id="adminOverlay"></div>
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-panel-header">
+            <div>
+                <div class="admin-panel-title">⚙️ Admin Settings</div>
+                <div class="admin-panel-badge" id="adminPanelBadge">ADMIN</div>
+            </div>
+            <button class="admin-close-btn" id="adminCloseBtn">✕</button>
+        </div>
+        <div class="admin-panel-body">
+            <div class="admin-email-display" id="adminEmailDisplay">Signed in as: —</div>
+
+            <!-- Event Settings -->
+            <div class="admin-section-label">Event Settings</div>
+            <div class="admin-field">
+                <label>Event Name</label>
+                <input type="text" class="admin-input" id="settingEventName" placeholder="LAN-O-RAMA">
+            </div>
+            <div class="admin-field">
+                <label>Host Name(s)</label>
+                <input type="text" class="admin-input" id="settingHostName" placeholder="Travis">
+            </div>
+            <div class="admin-field">
+                <label>Event Date</label>
+                <input type="text" class="admin-input" id="settingEventDate" placeholder="January 2025">
+            </div>
+            <div class="admin-field">
+                <label>Spotify Playlist URL</label>
+                <input type="url" class="admin-input" id="settingSpotifyUrl" placeholder="https://open.spotify.com/playlist/...">
+            </div>
+            <div class="admin-field">
+                <label>Max Games in Lineup</label>
+                <input type="number" class="admin-input" id="settingMaxGames" min="1" max="20" value="6">
+            </div>
+            <button class="admin-btn admin-btn-primary" id="saveSettingsBtn">💾 Save Settings</button>
+
+            <!-- Custom Game Database -->
+            <div class="admin-section-label">Custom Game Database</div>
+            <p style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:-8px;">Add games not in the built-in list. Saved permanently for all guests.</p>
+            <div class="admin-custom-game-row">
+                <input type="text" class="admin-input" id="customGameInput" placeholder="Game name...">
+                <button class="admin-btn admin-btn-success" id="addCustomGameBtn">+ Add</button>
+            </div>
+            <div class="custom-games-list" id="customGamesList"></div>
+
+            <!-- Votes Management -->
+            <div class="admin-section-label">Vote Management</div>
+            <button class="admin-btn admin-btn-export" id="exportResultsBtn">📋 Export Results to Clipboard</button>
+            <button class="admin-btn admin-btn-danger" id="resetVotesBtn">🗑️ Reset All Votes</button>
+
+            <!-- Sign Out -->
+            <div class="admin-section-label">Account</div>
+            <button class="admin-btn admin-btn-signout" id="adminSignOutBtn">Sign Out</button>
+        </div>
+    </div>
+
     <div class="toast" id="toast">🎉 Vote submitted!</div>
 
     <script>
-        const gamesDatabase = [
-            { id: 1, name: "Counter-Strike 2", genre: "FPS", icon: "🔫", players: "5v5", duration: 90, platforms: ["Steam"] },
-            { id: 2, name: "StarCraft II", genre: "RTS", icon: "🌌", players: "1v1 / Teams", duration: 120, platforms: ["Battle.net"] },
-            { id: 3, name: "Overwatch 2", genre: "Hero Shooter", icon: "🦸", players: "5v5", duration: 90, platforms: ["Battle.net", "Steam"] },
-            { id: 4, name: "Age of Empires II: DE", genre: "RTS", icon: "🏰", players: "Up to 8", duration: 150, platforms: ["Steam", "Game Pass"] },
-            { id: 5, name: "Age of Empires IV", genre: "RTS", icon: "⚔️", players: "Up to 8", duration: 150, platforms: ["Steam", "Game Pass"] },
-            { id: 6, name: "Left 4 Dead 2", genre: "Co-op Shooter", icon: "🧟", players: "4 Co-op", duration: 90, platforms: ["Steam"] },
-            { id: 7, name: "Rocket League", genre: "Sports", icon: "🚗", players: "1v1 to 4v4", duration: 60, platforms: ["Epic Games", "Steam"] },
-            { id: 8, name: "Among Us", genre: "Social Deduction", icon: "🚀", players: "4-15", duration: 60, platforms: ["Steam", "Epic Games"] },
-            { id: 9, name: "Valorant", genre: "Tactical Shooter", icon: "💥", players: "5v5", duration: 90, platforms: ["Riot"] },
-            { id: 10, name: "Dota 2", genre: "MOBA", icon: "🗡️", players: "5v5", duration: 120, platforms: ["Steam"] },
-            { id: 11, name: "League of Legends", genre: "MOBA", icon: "⚡", players: "5v5", duration: 90, platforms: ["Riot"] },
-            { id: 12, name: "Team Fortress 2", genre: "FPS", icon: "🎩", players: "Up to 32", duration: 90, platforms: ["Steam"] },
-            { id: 13, name: "Minecraft", genre: "Sandbox", icon: "⛏️", players: "Unlimited", duration: 120, platforms: ["Multiple"] },
-            { id: 14, name: "Terraria", genre: "Sandbox", icon: "🌳", players: "Up to 16", duration: 120, platforms: ["Steam"] },
-            { id: 15, name: "Garry's Mod", genre: "Sandbox", icon: "🔧", players: "Varies", duration: 90, platforms: ["Steam"] },
-            { id: 16, name: "Halo Infinite", genre: "FPS", icon: "🪖", players: "4v4 / BTB", duration: 90, platforms: ["Steam", "Game Pass"] },
-            { id: 17, name: "Call of Duty: Warzone", genre: "Battle Royale", icon: "🎖️", players: "Up to 150", duration: 90, platforms: ["Battle.net", "Steam"] },
-            { id: 18, name: "Apex Legends", genre: "Battle Royale", icon: "🔶", players: "Trios/Duos", duration: 90, platforms: ["EA App", "Steam"] },
-            { id: 19, name: "PUBG: Battlegrounds", genre: "Battle Royale", icon: "🪂", players: "Up to 100", duration: 90, platforms: ["Steam"] },
-            { id: 20, name: "Fortnite", genre: "Battle Royale", icon: "🏗️", players: "Up to 100", duration: 90, platforms: ["Epic Games"] },
-            { id: 21, name: "Civilization VI", genre: "Strategy", icon: "🌍", players: "Up to 12", duration: 180, platforms: ["Steam", "Epic Games"] },
-            { id: 22, name: "Deep Rock Galactic", genre: "Co-op Shooter", icon: "⛏️", players: "4 Co-op", duration: 90, platforms: ["Steam", "Game Pass"] },
-            { id: 23, name: "Phasmophobia", genre: "Horror", icon: "👻", players: "4 Co-op", duration: 90, platforms: ["Steam"] },
-            { id: 24, name: "Sea of Thieves", genre: "Adventure", icon: "🏴‍☠️", players: "Up to 4", duration: 120, platforms: ["Steam", "Game Pass"] },
-            { id: 25, name: "Jackbox Party Pack", genre: "Party", icon: "🎉", players: "Up to 8", duration: 60, platforms: ["Steam"] },
-            { id: 26, name: "Golf With Your Friends", genre: "Sports", icon: "⛳", players: "Up to 12", duration: 60, platforms: ["Steam", "Game Pass"] },
-            { id: 27, name: "Fall Guys", genre: "Party", icon: "🫘", players: "Up to 60", duration: 60, platforms: ["Epic Games", "Steam"] },
-            { id: 28, name: "Lethal Company", genre: "Horror Co-op", icon: "🌙", players: "4 Co-op", duration: 90, platforms: ["Steam"] },
-            { id: 29, name: "Elden Ring", genre: "Action RPG", icon: "💍", players: "Co-op/PvP", duration: 180, platforms: ["Steam"] },
-            { id: 30, name: "Diablo IV", genre: "Action RPG", icon: "😈", players: "4 Co-op", duration: 120, platforms: ["Battle.net", "Steam", "Game Pass"] },
-            { id: 31, name: "Helldivers 2", genre: "Co-op Shooter", icon: "🪖", players: "4 Co-op", duration: 90, platforms: ["Steam"] },
-            { id: 32, name: "Palworld", genre: "Survival", icon: "🐾", players: "Up to 32", duration: 120, platforms: ["Steam", "Game Pass"] },
-            { id: 33, name: "Satisfactory", genre: "Factory Builder", icon: "🏭", players: "Up to 4", duration: 180, platforms: ["Steam", "Epic Games"] },
-            { id: 34, name: "Valheim", genre: "Survival", icon: "🪓", players: "Up to 10", duration: 120, platforms: ["Steam", "Game Pass"] },
-            { id: 35, name: "Risk of Rain 2", genre: "Roguelike", icon: "🌧️", players: "4 Co-op", duration: 90, platforms: ["Steam"] }
+        /* ═══════════════════════════════════════════════════════════
+         * ADMIN CONFIG — Edit to customize your event
+         * ═══════════════════════════════════════════════════════════ */
+
+        /**
+         * ADMIN EMAILS — Whitelisted Google email addresses.
+         * These accounts can sign in via Google to access the admin panel.
+         * Add the host's real Google email address here.
+         *
+         * Example: const ADMIN_EMAILS = ["travis@gmail.com", "cohost@gmail.com"];
+         */
+        const ADMIN_EMAILS = [
+            "travis@example.com"  // ← CHANGE THIS to the host's real Google email
         ];
 
-        const timeSlots = [
-            { id: 1, time: "3:00 PM - 5:00 PM", assignedGame: null },
-            { id: 2, time: "5:00 PM - 7:00 PM", assignedGame: null },
-            { id: 3, time: "7:00 PM - 9:00 PM", assignedGame: null },
-            { id: 4, time: "9:00 PM - 11:00 PM", assignedGame: null },
-            { id: 5, time: "11:00 PM - 1:00 AM", assignedGame: null },
-            { id: 6, time: "1:00 AM - 3:00 AM", assignedGame: null }
+        /**
+         * GOOGLE CLIENT ID — Required for Google Sign-In.
+         *
+         * Setup steps:
+         *   1. Go to https://console.cloud.google.com/
+         *   2. Create a project (or use an existing one)
+         *   3. Navigate to: APIs & Services → Credentials
+         *   4. Click "Create Credentials" → OAuth 2.0 Client ID
+         *   5. Application type: Web application
+         *   6. Under "Authorized JavaScript origins", add:
+         *        - http://localhost (for local testing)
+         *        - https://yourdomain.com (for production)
+         *   7. Copy the generated Client ID and replace "YOUR_GOOGLE_CLIENT_ID" below.
+         */
+        const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
+
+        /* ═══════════════════════════════════════════════════════════
+         * DEFAULT SETTINGS (editable by admin in the settings panel)
+         * ═══════════════════════════════════════════════════════════ */
+        const DEFAULT_SETTINGS = {
+            eventName:   "LAN-O-RAMA",
+            hostName:    "Travis",
+            eventDate:   "January 2025",
+            spotifyUrl:  "https://open.spotify.com/playlist/1mom9fvr5XA9OTABZftYjP?si=ab16e4e4bc114a0f&pt=bf92d9dc92bedd8effb52c6eaab8878f",
+            maxGames:    6
+        };
+
+        /* ── localStorage keys ── */
+        const LS_PLAYLIST     = 'lanorama_playlist';
+        const LS_TIMESLOTS    = 'lanorama_timeslots';
+        const LS_SETTINGS     = 'lanorama_settings';
+        const LS_ADMIN        = 'lanorama_admin';
+        const LS_CUSTOM_GAMES = 'lanorama_custom_games';
+
+        /* ═══════════════════════════════════════════════════════════
+         * GAME DATABASE
+         * ═══════════════════════════════════════════════════════════ */
+        const BUILTIN_GAMES = [
+            { id: 1,  name: "Counter-Strike 2",           genre: "FPS",              icon: "🔫", players: "5v5",         duration: 90,  platforms: ["Steam"] },
+            { id: 2,  name: "StarCraft II",                genre: "RTS",              icon: "🌌", players: "1v1/Teams",   duration: 120, platforms: ["Battle.net"] },
+            { id: 3,  name: "Overwatch 2",                 genre: "Hero Shooter",     icon: "🦸", players: "5v5",         duration: 90,  platforms: ["Battle.net","Steam"] },
+            { id: 4,  name: "Age of Empires II: DE",       genre: "RTS",              icon: "🏰", players: "Up to 8",    duration: 150, platforms: ["Steam","Game Pass"] },
+            { id: 5,  name: "Age of Empires IV",           genre: "RTS",              icon: "⚔️", players: "Up to 8",    duration: 150, platforms: ["Steam","Game Pass"] },
+            { id: 6,  name: "Left 4 Dead 2",               genre: "Co-op Shooter",    icon: "🧟", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 7,  name: "Rocket League",               genre: "Sports",           icon: "🚗", players: "1v1 to 4v4", duration: 60,  platforms: ["Epic Games","Steam"] },
+            { id: 8,  name: "Among Us",                    genre: "Social Deduction", icon: "🚀", players: "4–15",       duration: 60,  platforms: ["Steam","Epic Games"] },
+            { id: 9,  name: "Valorant",                    genre: "Tactical Shooter", icon: "💥", players: "5v5",         duration: 90,  platforms: ["Riot"] },
+            { id: 10, name: "Dota 2",                      genre: "MOBA",             icon: "🗡️", players: "5v5",         duration: 120, platforms: ["Steam"] },
+            { id: 11, name: "League of Legends",           genre: "MOBA",             icon: "⚡", players: "5v5",         duration: 90,  platforms: ["Riot"] },
+            { id: 12, name: "Team Fortress 2",             genre: "FPS",              icon: "🎩", players: "Up to 32",   duration: 90,  platforms: ["Steam"] },
+            { id: 13, name: "Minecraft",                   genre: "Sandbox",          icon: "⛏️", players: "Unlimited",  duration: 120, platforms: ["Multiple"] },
+            { id: 14, name: "Terraria",                    genre: "Sandbox",          icon: "🌳", players: "Up to 16",   duration: 120, platforms: ["Steam","GOG"] },
+            { id: 15, name: "Garry's Mod",                 genre: "Sandbox",          icon: "🔧", players: "Varies",     duration: 90,  platforms: ["Steam"] },
+            { id: 16, name: "Halo Infinite",               genre: "FPS",              icon: "🪖", players: "4v4 / BTB",  duration: 90,  platforms: ["Steam","Game Pass"] },
+            { id: 17, name: "Call of Duty: Warzone",       genre: "Battle Royale",    icon: "🎖️", players: "Up to 150",  duration: 90,  platforms: ["Battle.net","Steam"] },
+            { id: 18, name: "Apex Legends",                genre: "Battle Royale",    icon: "🔶", players: "Trios/Duos", duration: 90,  platforms: ["EA App","Steam"] },
+            { id: 19, name: "PUBG: Battlegrounds",         genre: "Battle Royale",    icon: "🪂", players: "Up to 100",  duration: 90,  platforms: ["Steam"] },
+            { id: 20, name: "Fortnite",                    genre: "Battle Royale",    icon: "🏗️", players: "Up to 100",  duration: 90,  platforms: ["Epic Games"] },
+            { id: 21, name: "Civilization VI",             genre: "Strategy",         icon: "🌍", players: "Up to 12",   duration: 180, platforms: ["Steam","Epic Games"] },
+            { id: 22, name: "Deep Rock Galactic",          genre: "Co-op Shooter",    icon: "⛏️", players: "4 Co-op",    duration: 90,  platforms: ["Steam","Game Pass"] },
+            { id: 23, name: "Phasmophobia",                genre: "Horror",           icon: "👻", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 24, name: "Sea of Thieves",              genre: "Adventure",        icon: "🏴‍☠️", players: "Up to 4",   duration: 120, platforms: ["Steam","Game Pass"] },
+            { id: 25, name: "Jackbox Party Pack",          genre: "Party",            icon: "🎉", players: "Up to 8",    duration: 60,  platforms: ["Steam"] },
+            { id: 26, name: "Golf With Your Friends",      genre: "Sports",           icon: "⛳", players: "Up to 12",   duration: 60,  platforms: ["Steam","Game Pass"] },
+            { id: 27, name: "Fall Guys",                   genre: "Party",            icon: "🫘", players: "Up to 60",   duration: 60,  platforms: ["Epic Games","Steam"] },
+            { id: 28, name: "Lethal Company",              genre: "Horror Co-op",     icon: "🌙", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 29, name: "Elden Ring",                  genre: "Action RPG",       icon: "💍", players: "Co-op/PvP",  duration: 180, platforms: ["Steam"] },
+            { id: 30, name: "Diablo IV",                   genre: "Action RPG",       icon: "😈", players: "4 Co-op",    duration: 120, platforms: ["Battle.net","Steam","Game Pass"] },
+            { id: 31, name: "Helldivers 2",                genre: "Co-op Shooter",    icon: "🪖", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 32, name: "Palworld",                    genre: "Survival",         icon: "🐾", players: "Up to 32",   duration: 120, platforms: ["Steam","Game Pass"] },
+            { id: 33, name: "Satisfactory",                genre: "Factory Builder",  icon: "🏭", players: "Up to 4",    duration: 180, platforms: ["Steam","Epic Games"] },
+            { id: 34, name: "Valheim",                     genre: "Survival",         icon: "🪓", players: "Up to 10",   duration: 120, platforms: ["Steam","Game Pass"] },
+            { id: 35, name: "Risk of Rain 2",              genre: "Roguelike",        icon: "🌧️", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            /* ── 20+ Additional PC LAN Classics & Modern Hits ── */
+            { id: 36, name: "Warcraft III: Reforged",      genre: "RTS",              icon: "🧙", players: "1v1 to 4v4", duration: 120, platforms: ["Battle.net"] },
+            { id: 37, name: "Company of Heroes 2",         genre: "RTS",              icon: "🪖", players: "1v1 to 4v4", duration: 120, platforms: ["Steam"] },
+            { id: 38, name: "Total War: Warhammer III",    genre: "Strategy",         icon: "💀", players: "Up to 8",    duration: 180, platforms: ["Steam","Game Pass"] },
+            { id: 39, name: "Borderlands 3",               genre: "Co-op Shooter",    icon: "🔫", players: "4 Co-op",    duration: 120, platforms: ["Steam","Epic Games"] },
+            { id: 40, name: "Warhammer: Vermintide 2",     genre: "Co-op Action",     icon: "🐀", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 41, name: "Portal 2",                    genre: "Co-op Puzzle",     icon: "🌀", players: "2 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 42, name: "It Takes Two",                genre: "Co-op Adventure",  icon: "💑", players: "2 Co-op",    duration: 120, platforms: ["EA App","Steam"] },
+            { id: 43, name: "Hunt: Showdown",              genre: "PvPvE Shooter",    icon: "🎯", players: "2–3 vs all", duration: 90,  platforms: ["Steam"] },
+            { id: 44, name: "Monster Hunter: World",       genre: "Co-op RPG",        icon: "🦕", players: "4 Co-op",    duration: 120, platforms: ["Steam"] },
+            { id: 45, name: "Destiny 2",                   genre: "Co-op Shooter",    icon: "🚀", players: "Up to 6",    duration: 120, platforms: ["Steam"] },
+            { id: 46, name: "Rust",                        genre: "Survival PvP",     icon: "🏚️", players: "Up to 200",  duration: 180, platforms: ["Steam"] },
+            { id: 47, name: "The Forest",                  genre: "Survival Co-op",   icon: "🌲", players: "4 Co-op",    duration: 120, platforms: ["Steam"] },
+            { id: 48, name: "7 Days to Die",               genre: "Survival Co-op",   icon: "🪓", players: "4–8 Co-op",  duration: 120, platforms: ["Steam"] },
+            { id: 49, name: "Stardew Valley",              genre: "Co-op Farming",    icon: "🌻", players: "4 Co-op",    duration: 120, platforms: ["Steam","GOG"] },
+            { id: 50, name: "Tabletop Simulator",          genre: "Party / Board",    icon: "🎲", players: "2–10",       duration: 90,  platforms: ["Steam"] },
+            { id: 51, name: "Keep Talking and Nobody Explodes", genre: "Party",       icon: "💣", players: "2–6",        duration: 60,  platforms: ["Steam"] },
+            { id: 52, name: "Pummel Party",                genre: "Party",            icon: "🎈", players: "2–8",        duration: 60,  platforms: ["Steam"] },
+            { id: 53, name: "Worms Armageddon",            genre: "Turn-based Party", icon: "🪱", players: "Up to 8",    duration: 60,  platforms: ["Steam","GOG"] },
+            { id: 54, name: "Warframe",                    genre: "Co-op Shooter",    icon: "🥷", players: "4 Co-op",    duration: 90,  platforms: ["Steam"] },
+            { id: 55, name: "Path of Exile 2",             genre: "Action RPG",       icon: "🔮", players: "6 Co-op",    duration: 120, platforms: ["Steam"] },
+            { id: 56, name: "Squad",                       genre: "Tactical FPS",     icon: "🪖", players: "50v50",      duration: 90,  platforms: ["Steam"] },
+            { id: 57, name: "ARK: Survival Ascended",      genre: "Survival",         icon: "🦖", players: "Up to 70",   duration: 180, platforms: ["Steam","Game Pass"] },
+            { id: 58, name: "Escape from Tarkov",          genre: "Tactical FPS",     icon: "🎒", players: "Up to 14",   duration: 60,  platforms: ["Battlestate"] }
         ];
 
+        let gamesDatabase = [...BUILTIN_GAMES];
+
+        const defaultTimeSlots = [
+            { id: 1, time: "3:00 PM - 5:00 PM",   assignedGame: null },
+            { id: 2, time: "5:00 PM - 7:00 PM",   assignedGame: null },
+            { id: 3, time: "7:00 PM - 9:00 PM",   assignedGame: null },
+            { id: 4, time: "9:00 PM - 11:00 PM",  assignedGame: null },
+            { id: 5, time: "11:00 PM - 1:00 AM",  assignedGame: null },
+            { id: 6, time: "1:00 AM - 3:00 AM",   assignedGame: null }
+        ];
+
+        /* ─────────────────────────────────────────────
+         * STATE
+         * ───────────────────────────────────────────── */
         let selectedGame = null;
-        let playlist = [];
+        let playlist     = [];
+        let timeSlots    = JSON.parse(JSON.stringify(defaultTimeSlots));
+        let settings     = { ...DEFAULT_SETTINGS };
+        let customGames  = [];  // admin-added games persisted in localStorage
         let selectedIndex = -1;
         let currentGameForSlot = null;
+        let adminEmail   = null;
 
-        const voterNameInput = document.getElementById('voterName');
-        const hostToggle = document.getElementById('hostToggle');
-        const isHostCheckbox = document.getElementById('isHost');
-        const searchInput = document.getElementById('gameSearch');
-        const autocomplete = document.getElementById('autocomplete');
-        const submitBtn = document.getElementById('submitBtn');
-        const platformSelection = document.getElementById('platformSelection');
-        const selectedIcon = document.getElementById('selectedIcon');
-        const selectedName = document.getElementById('selectedName');
-        const clearSelection = document.getElementById('clearSelection');
-        const playlistContainer = document.getElementById('playlist');
-        const playlistCount = document.getElementById('playlistCount');
-        const toast = document.getElementById('toast');
-        const durationInput = document.getElementById('durationInput');
-        const platformOptions = document.querySelectorAll('.platform-option');
-        const durationPresets = document.querySelectorAll('.duration-preset');
-        const timeSlotModal = document.getElementById('timeSlotModal');
-        const timeSlotsGrid = document.getElementById('timeSlotsGrid');
-        const modalClose = document.getElementById('modalClose');
+        /* ─────────────────────────────────────────────
+         * LOCALSTORAGE HELPERS
+         * ───────────────────────────────────────────── */
+        function saveState() {
+            try {
+                localStorage.setItem(LS_PLAYLIST,  JSON.stringify(playlist));
+                localStorage.setItem(LS_TIMESLOTS, JSON.stringify(timeSlots));
+            } catch(e) { console.warn('localStorage save failed', e); }
+        }
 
-        hostToggle.addEventListener('click', () => {
-            isHostCheckbox.checked = !isHostCheckbox.checked;
-            hostToggle.classList.toggle('active', isHostCheckbox.checked);
-        });
+        function saveSettings() {
+            try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch(e) {}
+        }
 
-        function createParticles() {
-            const container = document.getElementById('particles');
-            for (let i = 0; i < 30; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 15 + 's';
-                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
-                if (Math.random() > 0.5) {
-                    particle.style.background = '#ff00ff';
-                    particle.style.boxShadow = '0 0 10px #ff00ff';
+        function saveCustomGames() {
+            try { localStorage.setItem(LS_CUSTOM_GAMES, JSON.stringify(customGames)); } catch(e) {}
+        }
+
+        function loadState() {
+            try {
+                const pl = localStorage.getItem(LS_PLAYLIST);
+                const ts = localStorage.getItem(LS_TIMESLOTS);
+                const st = localStorage.getItem(LS_SETTINGS);
+                const cg = localStorage.getItem(LS_CUSTOM_GAMES);
+
+                if (pl) playlist   = JSON.parse(pl);
+                if (ts) timeSlots  = JSON.parse(ts);
+                if (st) settings   = { ...DEFAULT_SETTINGS, ...JSON.parse(st) };
+                if (cg) {
+                    customGames = JSON.parse(cg);
+                    rebuildDatabase();
                 }
-                container.appendChild(particle);
+            } catch(e) { console.warn('localStorage load failed', e); }
+        }
+
+        function rebuildDatabase() {
+            // Merge custom games into the database (avoid duplicates by id)
+            const customWithIds = customGames.map((name, i) => ({
+                id: 10000 + i,
+                name, genre: "Custom", icon: "🎮",
+                players: "Varies", duration: 120,
+                platforms: [], isCustom: true
+            }));
+            gamesDatabase = [
+                ...BUILTIN_GAMES,
+                ...customWithIds.filter(c => !BUILTIN_GAMES.find(b => b.name.toLowerCase() === c.name.toLowerCase()))
+            ];
+        }
+
+        /* ─────────────────────────────────────────────
+         * ADMIN AUTH
+         * ───────────────────────────────────────────── */
+        function getAdminSession() {
+            try {
+                const raw = localStorage.getItem(LS_ADMIN);
+                if (!raw) return null;
+                const session = JSON.parse(raw);
+                const age = Date.now() - session.timestamp;
+                if (age > 24 * 60 * 60 * 1000) {
+                    localStorage.removeItem(LS_ADMIN);
+                    return null;
+                }
+                return session;
+            } catch { return null; }
+        }
+
+        function setAdminSession(email) {
+            localStorage.setItem(LS_ADMIN, JSON.stringify({ email, timestamp: Date.now() }));
+            adminEmail = email;
+        }
+
+        function clearAdminSession() {
+            localStorage.removeItem(LS_ADMIN);
+            adminEmail = null;
+        }
+
+        function isAdmin() { return !!adminEmail; }
+
+        /* ─────────────────────────────────────────────
+         * GOOGLE SIGN-IN CALLBACK
+         * ───────────────────────────────────────────── */
+        function handleCredentialResponse(response) {
+            try {
+                // Decode JWT payload (base64url → JSON)
+                const parts  = response.credential.split('.');
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                const email   = (payload.email || '').toLowerCase();
+
+                if (ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email)) {
+                    setAdminSession(email);
+                    closeSigninModal();
+                    openAdminPanel();
+                    showToast('🔓 Admin access granted!');
+                } else {
+                    closeSigninModal();
+                    showToast(`⛔ ${email} is not an admin`, true);
+                }
+            } catch(e) {
+                closeSigninModal();
+                showToast('❌ Sign-in failed. Check Google Client ID.', true);
+            }
+        }
+        // Expose globally for Google GSI callback
+        window.handleCredentialResponse = handleCredentialResponse;
+
+        /* ─────────────────────────────────────────────
+         * APPLY SETTINGS → DOM
+         * ───────────────────────────────────────────── */
+        function applySettings() {
+            const maxGames = parseInt(settings.maxGames) || 6;
+
+            document.getElementById('headerTitle').textContent       = settings.eventName || DEFAULT_SETTINGS.eventName;
+            document.getElementById('headerTitle').dataset.text      = settings.eventName || DEFAULT_SETTINGS.eventName;
+            document.getElementById('headerHostName').textContent    = settings.hostName  || DEFAULT_SETTINGS.hostName;
+            document.getElementById('headerDateBadge').textContent   = '❄️ ' + (settings.eventDate || DEFAULT_SETTINGS.eventDate);
+            document.getElementById('infoLineupCount').textContent   = `Top ${maxGames} Games`;
+            document.getElementById('playlistSubtitle').innerHTML    = `Top <strong>${maxGames} games</strong> will be played! Gold border = in the lineup 🏆`;
+            document.title = settings.eventName || DEFAULT_SETTINGS.eventName;
+
+            const spotifyEl = document.getElementById('spotifyLink');
+            const url = settings.spotifyUrl || DEFAULT_SETTINGS.spotifyUrl;
+            if (url) { spotifyEl.href = url; spotifyEl.style.display = ''; }
+            else     { spotifyEl.style.display = 'none'; }
+        }
+
+        /* ─────────────────────────────────────────────
+         * SIGN-IN MODAL
+         * ───────────────────────────────────────────── */
+        function openSigninModal() {
+            const modal = document.getElementById('signinModal');
+            modal.classList.add('active');
+
+            // Render Google Sign-In button
+            const container = document.getElementById('googleSigninBtn');
+            container.innerHTML = '';
+
+            if (GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID') {
+                container.innerHTML = `<div style="padding:12px;background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);border-radius:8px;font-size:0.82rem;color:#ff8888;text-align:center;">
+                    ⚠️ Google Client ID not configured.<br>Edit <code>GOOGLE_CLIENT_ID</code> in the source to enable sign-in.
+                </div>`;
+                return;
+            }
+
+            try {
+                if (typeof google !== 'undefined' && google.accounts) {
+                    google.accounts.id.initialize({
+                        client_id: GOOGLE_CLIENT_ID,
+                        callback: handleCredentialResponse,
+                        ux_mode: 'popup'
+                    });
+                    google.accounts.id.renderButton(container, {
+                        theme: 'filled_black',
+                        size: 'large',
+                        text: 'signin_with',
+                        shape: 'rectangular'
+                    });
+                } else {
+                    container.innerHTML = `<div style="padding:12px;background:rgba(255,165,0,0.1);border:1px solid rgba(255,165,0,0.3);border-radius:8px;font-size:0.82rem;color:#ffaa44;text-align:center;">
+                        ⚠️ Google Sign-In script not loaded.<br>Check your internet connection.
+                    </div>`;
+                }
+            } catch(e) {
+                container.innerHTML = `<div style="padding:12px;background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);border-radius:8px;font-size:0.82rem;color:#ff8888;text-align:center;">
+                    ❌ Sign-in error: ${e.message}
+                </div>`;
             }
         }
 
+        function closeSigninModal() {
+            document.getElementById('signinModal').classList.remove('active');
+        }
+
+        /* ─────────────────────────────────────────────
+         * ADMIN PANEL
+         * ───────────────────────────────────────────── */
+        function openAdminPanel() {
+            const session = getAdminSession();
+            if (!session) return;
+
+            document.getElementById('adminEmailDisplay').textContent = `Signed in as: ${session.email}`;
+            document.getElementById('adminFooterBtn').classList.add('active');
+
+            // Populate fields
+            document.getElementById('settingEventName').value  = settings.eventName  || DEFAULT_SETTINGS.eventName;
+            document.getElementById('settingHostName').value   = settings.hostName   || DEFAULT_SETTINGS.hostName;
+            document.getElementById('settingEventDate').value  = settings.eventDate  || DEFAULT_SETTINGS.eventDate;
+            document.getElementById('settingSpotifyUrl').value = settings.spotifyUrl || DEFAULT_SETTINGS.spotifyUrl;
+            document.getElementById('settingMaxGames').value   = settings.maxGames   || DEFAULT_SETTINGS.maxGames;
+
+            renderCustomGamesList();
+
+            document.getElementById('adminOverlay').classList.add('active');
+            document.getElementById('adminPanel').classList.add('open');
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminOverlay').classList.remove('active');
+            document.getElementById('adminPanel').classList.remove('open');
+        }
+
+        function renderCustomGamesList() {
+            const list = document.getElementById('customGamesList');
+            if (!customGames.length) {
+                list.innerHTML = '<div class="no-custom-games">No custom games added yet.</div>';
+                return;
+            }
+            list.innerHTML = customGames.map((name, i) => `
+                <div class="custom-game-item">
+                    <span>🎮 ${name}</span>
+                    <button class="remove-custom" data-index="${i}" title="Remove">🗑️</button>
+                </div>
+            `).join('');
+            list.querySelectorAll('.remove-custom').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    customGames.splice(parseInt(btn.dataset.index), 1);
+                    saveCustomGames();
+                    rebuildDatabase();
+                    renderCustomGamesList();
+                    showToast('🗑️ Custom game removed');
+                });
+            });
+        }
+
+        /* ─────────────────────────────────────────────
+         * PARTICLES
+         * ───────────────────────────────────────────── */
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['var(--neon-cyan)', '#ff00ff', 'var(--neon-green)', 'var(--neon-purple)'];
+            for (let i = 0; i < 35; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 12) + 's';
+                const c = colors[Math.floor(Math.random() * colors.length)];
+                p.style.background = c;
+                p.style.boxShadow  = `0 0 8px ${c}`;
+                container.appendChild(p);
+            }
+        }
+
+        /* ─────────────────────────────────────────────
+         * SEARCH & AUTOCOMPLETE
+         * ───────────────────────────────────────────── */
         function searchGames(query) {
             if (!query.trim()) return [];
-            const searchTerm = query.toLowerCase().trim();
-            return gamesDatabase.filter(game => {
-                const nameMatch = game.name.toLowerCase().includes(searchTerm);
-                const genreMatch = game.genre.toLowerCase().includes(searchTerm);
-                return nameMatch || genreMatch;
-            }).sort((a, b) => {
-                const aStartsWith = a.name.toLowerCase().startsWith(searchTerm);
-                const bStartsWith = b.name.toLowerCase().startsWith(searchTerm);
-                if (aStartsWith && !bStartsWith) return -1;
-                if (!aStartsWith && bStartsWith) return 1;
+            const q = query.toLowerCase().trim();
+            return gamesDatabase.filter(g =>
+                g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q)
+            ).sort((a, b) => {
+                const as = a.name.toLowerCase().startsWith(q);
+                const bs = b.name.toLowerCase().startsWith(q);
+                if (as && !bs) return -1;
+                if (!as && bs) return 1;
                 return a.name.localeCompare(b.name);
-            }).slice(0, 6);
+            }).slice(0, 8);
+        }
+
+        function highlightMatch(text, query) {
+            if (!query.trim()) return text;
+            const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return text.replace(re, '<span style="color:var(--neon-cyan);font-weight:700">$1</span>');
         }
 
         function renderAutocomplete(results, query) {
-            let html = results.map((game, index) => `
-                <div class="autocomplete-item ${index === selectedIndex ? 'selected' : ''}" data-id="${game.id}">
+            let html = results.map((game, i) => `
+                <div class="autocomplete-item${i === selectedIndex ? ' selected' : ''}" data-id="${game.id}">
                     <span class="game-icon">${game.icon}</span>
                     <div class="game-info">
                         <div class="game-name">${highlightMatch(game.name, query)}</div>
                         <div class="game-meta">
-                            ${game.genre} • ${game.players}
-                            <span class="duration-badge ${game.duration > 120 ? 'long' : ''}">${game.duration} min</span>
+                            ${game.genre} · ${game.players}
+                            <span class="duration-badge${game.duration > 120 ? ' long' : ''}">${game.duration} min</span>
                         </div>
                     </div>
                 </div>
             `).join('');
 
             if (query.trim()) {
-                html += `
-                    <div class="add-custom-btn" id="addCustomBtn">
-                        <span class="icon">➕</span>
-                        <span class="text">Add "${query}" as custom game</span>
-                    </div>
-                `;
+                html += `<div class="add-custom-btn" id="addCustomVoteBtn">
+                    <span class="icon">➕</span>
+                    <span class="text">Add "${query}" as custom game</span>
+                </div>`;
             }
 
-            autocomplete.innerHTML = html;
+            const ac = document.getElementById('autocomplete');
+            ac.innerHTML = html;
+            ac.classList.toggle('active', results.length > 0 || !!query.trim());
 
-            if (results.length > 0 || query.trim()) {
-                autocomplete.classList.add('active');
-            } else {
-                autocomplete.classList.remove('active');
-            }
-
-            autocomplete.querySelectorAll('.autocomplete-item').forEach(item => {
+            ac.querySelectorAll('.autocomplete-item').forEach(item => {
                 item.addEventListener('click', () => {
-                    const gameId = parseInt(item.dataset.id);
-                    selectGame(gamesDatabase.find(g => g.id === gameId));
+                    const id = parseInt(item.dataset.id);
+                    selectGame(gamesDatabase.find(g => g.id === id));
                 });
             });
 
-            const addCustomBtn = document.getElementById('addCustomBtn');
-            if (addCustomBtn) {
-                addCustomBtn.addEventListener('click', () => {
-                    const customGame = {
-                        id: Date.now(),
-                        name: query.trim(),
-                        genre: "Custom",
-                        icon: "🎮",
-                        players: "TBD",
-                        duration: 120,
-                        platforms: [],
-                        isCustom: true
-                    };
-                    selectGame(customGame);
-                });
+            const addBtn = document.getElementById('addCustomVoteBtn');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => selectGame({
+                    id: Date.now(), name: query.trim(), genre: "Custom",
+                    icon: "🎮", players: "TBD", duration: 120, platforms: [], isCustom: true
+                }));
             }
-        }
-
-        function highlightMatch(text, query) {
-            if (!query.trim()) return text;
-            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-            return text.replace(regex, '<span style="color: var(--neon-cyan); font-weight: bold;">$1</span>');
         }
 
         function selectGame(game) {
             selectedGame = { ...game, selectedPlatforms: [] };
-            searchInput.value = '';
-            autocomplete.classList.remove('active');
+            document.getElementById('gameSearch').value = '';
+            document.getElementById('autocomplete').classList.remove('active');
             selectedIndex = -1;
 
-            selectedIcon.textContent = game.icon;
-            selectedName.textContent = game.name;
-            platformSelection.classList.add('active');
-            durationInput.value = game.duration || 120;
+            document.getElementById('selectedIcon').textContent = game.icon;
+            document.getElementById('selectedName').textContent = game.name;
+            document.getElementById('platformSelection').classList.add('active');
+            document.getElementById('durationInput').value = game.duration || 120;
 
-            platformOptions.forEach(opt => opt.classList.remove('selected'));
-            
+            document.querySelectorAll('.platform-option').forEach(opt => opt.classList.remove('selected'));
             if (game.platforms && !game.isCustom) {
                 game.platforms.forEach(platform => {
                     const opt = document.querySelector(`.platform-option[data-platform="${platform}"]`);
-                    if (opt) {
-                        opt.classList.add('selected');
-                        selectedGame.selectedPlatforms.push(platform);
-                    }
+                    if (opt) { opt.classList.add('selected'); selectedGame.selectedPlatforms.push(platform); }
                 });
             }
-
             updateSubmitButton();
         }
 
         function clearSelectedGame() {
             selectedGame = null;
-            platformSelection.classList.remove('active');
-            submitBtn.disabled = true;
-            searchInput.focus();
+            document.getElementById('platformSelection').classList.remove('active');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('gameSearch').focus();
         }
 
-        platformOptions.forEach(opt => {
-            opt.addEventListener('click', () => {
-                opt.classList.toggle('selected');
-                const platform = opt.dataset.platform;
-                
-                if (selectedGame) {
-                    if (opt.classList.contains('selected')) {
-                        if (!selectedGame.selectedPlatforms.includes(platform)) {
-                            selectedGame.selectedPlatforms.push(platform);
-                        }
-                    } else {
-                        selectedGame.selectedPlatforms = selectedGame.selectedPlatforms.filter(p => p !== platform);
-                    }
-                }
-                updateSubmitButton();
-            });
-        });
-
-        durationPresets.forEach(preset => {
-            preset.addEventListener('click', () => {
-                durationInput.value = preset.dataset.duration;
-            });
-        });
-
+        /* ─────────────────────────────────────────────
+         * SUBMIT VOTE
+         * ───────────────────────────────────────────── */
         function updateSubmitButton() {
-            const voterName = voterNameInput.value.trim();
-            const hasGame = selectedGame !== null;
-            const hasPlatform = selectedGame && selectedGame.selectedPlatforms.length > 0;
-            submitBtn.disabled = !voterName || !hasGame || !hasPlatform;
+            const name = document.getElementById('voterName').value.trim();
+            document.getElementById('submitBtn').disabled =
+                !name || !selectedGame || !selectedGame.selectedPlatforms.length;
         }
-
-        voterNameInput.addEventListener('input', updateSubmitButton);
 
         function submitVote() {
             if (!selectedGame) return;
-            
-            const voterName = voterNameInput.value.trim();
-            const isHost = isHostCheckbox.checked;
-            const voteWeight = isHost ? 1.5 : 1;
-            const duration = parseInt(durationInput.value) || 120;
+            const voterName = document.getElementById('voterName').value.trim();
+            const isHost    = document.getElementById('isHost').checked;
+            const weight    = isHost ? 1.5 : 1;
+            const duration  = parseInt(document.getElementById('durationInput').value) || 120;
 
-            const existingIndex = playlist.findIndex(g => 
-                g.name.toLowerCase() === selectedGame.name.toLowerCase()
-            );
-            
-            if (existingIndex !== -1) {
-                playlist[existingIndex].votes += voteWeight;
-                playlist[existingIndex].voters.push({ name: voterName, isHost });
-                
+            const idx = playlist.findIndex(g => g.name.toLowerCase() === selectedGame.name.toLowerCase());
+            if (idx !== -1) {
+                playlist[idx].votes += weight;
+                playlist[idx].voters.push({ name: voterName, isHost });
                 selectedGame.selectedPlatforms.forEach(p => {
-                    if (!playlist[existingIndex].platforms.includes(p)) {
-                        playlist[existingIndex].platforms.push(p);
-                    }
+                    if (!playlist[idx].platforms.includes(p)) playlist[idx].platforms.push(p);
                 });
             } else {
                 playlist.push({
                     ...selectedGame,
-                    votes: voteWeight,
+                    votes: weight,
                     voters: [{ name: voterName, isHost }],
                     platforms: [...selectedGame.selectedPlatforms],
-                    duration: duration,
+                    duration,
                     timeSlot: null
                 });
             }
 
             playlist.sort((a, b) => b.votes - a.votes);
-
+            saveState();
             renderPlaylist();
-            showToast();
+            showToast('🎉 Vote submitted!');
             clearSelectedGame();
-            voterNameInput.value = '';
-            isHostCheckbox.checked = false;
-            hostToggle.classList.remove('active');
+            document.getElementById('voterName').value = '';
+            document.getElementById('isHost').checked = false;
+            document.getElementById('hostToggle').classList.remove('active');
         }
 
+        /* ─────────────────────────────────────────────
+         * RENDER PLAYLIST
+         * ───────────────────────────────────────────── */
         function renderPlaylist() {
-            playlistCount.textContent = playlist.length;
+            const maxGames = parseInt(settings.maxGames) || 6;
+            document.getElementById('playlistCount').textContent = playlist.length;
 
-            if (playlist.length === 0) {
-                playlistContainer.innerHTML = `<div class="playlist-empty">No games yet! Be the first to add one 🎮</div>`;
+            if (!playlist.length) {
+                document.getElementById('playlist').innerHTML =
+                    '<div class="playlist-empty">No games yet! Be the first to submit a vote 🎮</div>';
                 return;
             }
 
-            playlistContainer.innerHTML = playlist.map((game, index) => {
-                const inLineup = index < 6;
-                const votersList = game.voters.map(v => 
+            document.getElementById('playlist').innerHTML = playlist.map((game, i) => {
+                const inLineup = i < maxGames;
+                const votersList = game.voters.map(v =>
                     v.isHost ? `<span class="host-voter">👑${v.name}</span>` : v.name
                 ).join(', ');
-                
                 return `
-                    <div class="playlist-item ${inLineup ? 'in-lineup' : ''}" style="animation-delay: ${index * 0.1}s">
+                    <div class="playlist-item${inLineup ? ' in-lineup' : ''}" style="animation-delay:${i * 0.07}s">
                         ${inLineup ? '<span class="lineup-badge">IN LINEUP</span>' : ''}
-                        <span class="rank">#${index + 1}</span>
-                        <span class="game-icon">${game.icon}</span>
-                        <div class="game-details">
-                            <div class="game-name">${game.name}</div>
-                            <div class="game-meta-row">
-                                <span>${game.genre}</span>
-                                <span class="duration-tag">⏱️ ${game.duration} min</span>
+                        <span class="rank">#${i + 1}</span>
+                        <div class="item-main">
+                            <span class="game-icon">${game.icon}</span>
+                            <div class="game-details">
+                                <div class="game-name">${game.name}</div>
+                                <div class="game-meta-row">
+                                    <span>${game.genre}</span>
+                                    <span class="duration-tag">⏱️ ${game.duration} min</span>
+                                </div>
+                                <div class="platforms-list">
+                                    ${game.platforms.map(p => `<span class="platform-tag">${p}</span>`).join('')}
+                                </div>
+                                <div class="voters-list">Voted by: ${votersList}</div>
                             </div>
-                            <div class="platforms-list">
-                                ${game.platforms.map(p => `<span class="platform-tag">${p}</span>`).join('')}
-                            </div>
-                            <div class="voters-list">Voted by: ${votersList}</div>
                         </div>
-                        <div class="vote-count">
-                            <span>🔥</span>
-                            <span>${game.votes.toFixed(1)} pts</span>
+                        <div class="item-actions">
+                            <div class="vote-count"><span>🔥</span><span>${game.votes.toFixed(1)} pts</span></div>
+                            ${inLineup ? `
+                                <div class="time-slot-wrapper">
+                                    <span class="time-slot-label">Slot</span>
+                                    <button class="time-slot-btn${game.timeSlot ? ' assigned' : ''}" data-game-index="${i}">
+                                        ${game.timeSlot ? game.timeSlot.split(' - ')[0] : 'Pick Slot'}
+                                    </button>
+                                </div>` : ''}
+                            <button class="remove-btn" data-index="${i}" title="Remove">🗑️</button>
                         </div>
-                        ${inLineup ? `
-                            <div class="time-slot">
-                                <span class="time-slot-label">Time Slot</span>
-                                <button class="time-slot-btn ${game.timeSlot ? 'assigned' : ''}" data-game-index="${index}">
-                                    ${game.timeSlot ? game.timeSlot.split(' - ')[0] : 'Pick Slot'}
-                                </button>
-                            </div>
-                        ` : ''}
-                        <button class="remove-btn" data-index="${index}" title="Remove">🗑️</button>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
 
-            playlistContainer.querySelectorAll('.remove-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const index = parseInt(e.target.dataset.index);
-                    removeFromPlaylist(index);
-                });
+            document.getElementById('playlist').querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', e => removeFromPlaylist(parseInt(e.currentTarget.dataset.index)));
             });
-
-            playlistContainer.querySelectorAll('.time-slot-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const gameIndex = parseInt(e.target.dataset.gameIndex);
-                    openTimeSlotModal(gameIndex);
-                });
+            document.getElementById('playlist').querySelectorAll('.time-slot-btn').forEach(btn => {
+                btn.addEventListener('click', e => openTimeSlotModal(parseInt(e.currentTarget.dataset.gameIndex)));
             });
         }
 
@@ -1780,67 +1642,106 @@
                 if (slot) slot.assignedGame = null;
             }
             playlist.splice(index, 1);
+            saveState();
             renderPlaylist();
         }
 
+        /* ─────────────────────────────────────────────
+         * TIME SLOT MODAL
+         * ───────────────────────────────────────────── */
         function openTimeSlotModal(gameIndex) {
             currentGameForSlot = gameIndex;
             renderTimeSlots();
-            timeSlotModal.classList.add('active');
+            document.getElementById('timeSlotModal').classList.add('active');
         }
 
         function renderTimeSlots() {
-            timeSlotsGrid.innerHTML = timeSlots.map(slot => `
-                <div class="time-slot-option ${slot.assignedGame ? 'taken' : ''}" data-slot-id="${slot.id}">
+            document.getElementById('timeSlotsGrid').innerHTML = timeSlots.map(slot => `
+                <div class="time-slot-option${slot.assignedGame ? ' taken' : ''}" data-slot-id="${slot.id}">
                     <div class="slot-time">${slot.time.split(' - ')[0]}</div>
-                    ${slot.assignedGame ? `<div class="slot-game">${slot.assignedGame}</div>` : '<div class="slot-game">Available</div>'}
+                    <div class="slot-game">${slot.assignedGame || 'Available'}</div>
                 </div>
             `).join('');
-
-            timeSlotsGrid.querySelectorAll('.time-slot-option:not(.taken)').forEach(opt => {
-                opt.addEventListener('click', () => {
-                    const slotId = parseInt(opt.dataset.slotId);
-                    assignTimeSlot(slotId);
-                });
+            document.getElementById('timeSlotsGrid').querySelectorAll('.time-slot-option:not(.taken)').forEach(opt => {
+                opt.addEventListener('click', () => assignTimeSlot(parseInt(opt.dataset.slotId)));
             });
         }
 
         function assignTimeSlot(slotId) {
             const slot = timeSlots.find(s => s.id === slotId);
             const game = playlist[currentGameForSlot];
-            
             if (game.timeSlot) {
-                const prevSlot = timeSlots.find(s => s.time === game.timeSlot);
-                if (prevSlot) prevSlot.assignedGame = null;
+                const prev = timeSlots.find(s => s.time === game.timeSlot);
+                if (prev) prev.assignedGame = null;
             }
-            
             slot.assignedGame = game.name;
             game.timeSlot = slot.time;
-            
-            timeSlotModal.classList.remove('active');
+            document.getElementById('timeSlotModal').classList.remove('active');
+            saveState();
             renderPlaylist();
         }
 
-        modalClose.addEventListener('click', () => { timeSlotModal.classList.remove('active'); });
-
-        timeSlotModal.addEventListener('click', (e) => {
-            if (e.target === timeSlotModal) { timeSlotModal.classList.remove('active'); }
-        });
-
-        function showToast() {
-            toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        /* ─────────────────────────────────────────────
+         * TOAST
+         * ───────────────────────────────────────────── */
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.toggle('error', isError);
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
         }
 
-        searchInput.addEventListener('input', (e) => {
-            const results = searchGames(e.target.value);
-            selectedIndex = -1;
-            renderAutocomplete(results, e.target.value);
+        /* ─────────────────────────────────────────────
+         * EXPORT RESULTS
+         * ───────────────────────────────────────────── */
+        function exportResults() {
+            if (!playlist.length) { showToast('⚠️ No votes to export yet!', true); return; }
+            const maxGames = parseInt(settings.maxGames) || 6;
+            const lines = [
+                `=== ${settings.eventName || 'LAN-O-RAMA'} — Game Vote Results ===`,
+                `Host: ${settings.hostName || 'Travis'} | Date: ${settings.eventDate || ''}`,
+                ``,
+                `🏆 LINEUP (Top ${maxGames}):`,
+                ...playlist.slice(0, maxGames).map((g, i) =>
+                    `  ${i+1}. ${g.name} — ${g.votes.toFixed(1)} pts (${g.voters.map(v=>v.name).join(', ')})`
+                ),
+                ``,
+                `📋 ALL VOTES:`,
+                ...playlist.map((g, i) =>
+                    `  #${i+1} ${g.name} — ${g.votes.toFixed(1)} pts`
+                )
+            ].join('\n');
+
+            navigator.clipboard.writeText(lines)
+                .then(() => showToast('📋 Results copied to clipboard!'))
+                .catch(() => showToast('❌ Clipboard failed — try again', true));
+        }
+
+        /* ─────────────────────────────────────────────
+         * EVENT LISTENERS
+         * ───────────────────────────────────────────── */
+
+        // Host toggle
+        document.getElementById('hostToggle').addEventListener('click', () => {
+            const cb = document.getElementById('isHost');
+            cb.checked = !cb.checked;
+            document.getElementById('hostToggle').classList.toggle('active', cb.checked);
         });
 
-        searchInput.addEventListener('keydown', (e) => {
-            const items = autocomplete.querySelectorAll('.autocomplete-item');
-            
+        // Voter name
+        document.getElementById('voterName').addEventListener('input', updateSubmitButton);
+
+        // Search input
+        const searchInput = document.getElementById('gameSearch');
+        searchInput.addEventListener('input', e => {
+            selectedIndex = -1;
+            renderAutocomplete(searchGames(e.target.value), e.target.value);
+        });
+        searchInput.addEventListener('keydown', e => {
+            const items = document.getElementById('autocomplete').querySelectorAll('.autocomplete-item');
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
@@ -1851,30 +1752,147 @@
                 renderAutocomplete(searchGames(searchInput.value), searchInput.value);
             } else if (e.key === 'Enter' && selectedIndex >= 0) {
                 e.preventDefault();
-                const results = searchGames(searchInput.value);
-                if (results[selectedIndex]) { selectGame(results[selectedIndex]); }
+                const r = searchGames(searchInput.value);
+                if (r[selectedIndex]) selectGame(r[selectedIndex]);
             } else if (e.key === 'Escape') {
-                autocomplete.classList.remove('active');
+                document.getElementById('autocomplete').classList.remove('active');
                 selectedIndex = -1;
             }
         });
-
         searchInput.addEventListener('focus', () => {
-            if (searchInput.value.trim()) { renderAutocomplete(searchGames(searchInput.value), searchInput.value); }
+            if (searchInput.value.trim()) renderAutocomplete(searchGames(searchInput.value), searchInput.value);
         });
-
-        document.addEventListener('click', (e) => {
+        document.addEventListener('click', e => {
             if (!e.target.closest('.search-container')) {
-                autocomplete.classList.remove('active');
+                document.getElementById('autocomplete').classList.remove('active');
                 selectedIndex = -1;
             }
         });
 
-        clearSelection.addEventListener('click', clearSelectedGame);
-        submitBtn.addEventListener('click', submitVote);
+        // Platform options
+        document.querySelectorAll('.platform-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                opt.classList.toggle('selected');
+                const platform = opt.dataset.platform;
+                if (selectedGame) {
+                    if (opt.classList.contains('selected')) {
+                        if (!selectedGame.selectedPlatforms.includes(platform)) selectedGame.selectedPlatforms.push(platform);
+                    } else {
+                        selectedGame.selectedPlatforms = selectedGame.selectedPlatforms.filter(p => p !== platform);
+                    }
+                }
+                updateSubmitButton();
+            });
+        });
 
-        createParticles();
-        renderPlaylist();
+        // Duration presets
+        document.querySelectorAll('.duration-preset').forEach(p => {
+            p.addEventListener('click', () => { document.getElementById('durationInput').value = p.dataset.duration; });
+        });
+
+        // Clear selection
+        document.getElementById('clearSelection').addEventListener('click', clearSelectedGame);
+
+        // Submit vote
+        document.getElementById('submitBtn').addEventListener('click', submitVote);
+
+        // Time slot modal
+        document.getElementById('modalClose').addEventListener('click', () => document.getElementById('timeSlotModal').classList.remove('active'));
+        document.getElementById('timeSlotModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('timeSlotModal')) document.getElementById('timeSlotModal').classList.remove('active');
+        });
+
+        // Sign-in modal
+        document.getElementById('signinCancel').addEventListener('click', closeSigninModal);
+        document.getElementById('signinModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('signinModal')) closeSigninModal();
+        });
+
+        // Admin footer button
+        document.getElementById('adminFooterBtn').addEventListener('click', () => {
+            const session = getAdminSession();
+            if (session) {
+                adminEmail = session.email;
+                openAdminPanel();
+            } else {
+                openSigninModal();
+            }
+        });
+
+        // Admin close
+        document.getElementById('adminCloseBtn').addEventListener('click', closeAdminPanel);
+        document.getElementById('adminOverlay').addEventListener('click', closeAdminPanel);
+
+        // Save settings
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            settings.eventName  = document.getElementById('settingEventName').value.trim()  || DEFAULT_SETTINGS.eventName;
+            settings.hostName   = document.getElementById('settingHostName').value.trim()   || DEFAULT_SETTINGS.hostName;
+            settings.eventDate  = document.getElementById('settingEventDate').value.trim()  || DEFAULT_SETTINGS.eventDate;
+            settings.spotifyUrl = document.getElementById('settingSpotifyUrl').value.trim() || DEFAULT_SETTINGS.spotifyUrl;
+            settings.maxGames   = parseInt(document.getElementById('settingMaxGames').value) || DEFAULT_SETTINGS.maxGames;
+            saveSettings();
+            applySettings();
+            renderPlaylist();
+            showToast('💾 Settings saved!');
+        });
+
+        // Add custom game (admin panel)
+        document.getElementById('addCustomGameBtn').addEventListener('click', () => {
+            const input = document.getElementById('customGameInput');
+            const name = input.value.trim();
+            if (!name) return;
+            if (customGames.map(g => g.toLowerCase()).includes(name.toLowerCase())) {
+                showToast('⚠️ Game already exists!', true);
+                return;
+            }
+            customGames.push(name);
+            saveCustomGames();
+            rebuildDatabase();
+            renderCustomGamesList();
+            input.value = '';
+            showToast(`✅ "${name}" added to database!`);
+        });
+        document.getElementById('customGameInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('addCustomGameBtn').click();
+        });
+
+        // Reset votes
+        document.getElementById('resetVotesBtn').addEventListener('click', () => {
+            if (!confirm('⚠️ Reset ALL votes? This cannot be undone!')) return;
+            playlist   = [];
+            timeSlots  = JSON.parse(JSON.stringify(defaultTimeSlots));
+            saveState();
+            renderPlaylist();
+            showToast('🗑️ All votes reset!');
+        });
+
+        // Export results
+        document.getElementById('exportResultsBtn').addEventListener('click', exportResults);
+
+        // Admin sign out
+        document.getElementById('adminSignOutBtn').addEventListener('click', () => {
+            clearAdminSession();
+            closeAdminPanel();
+            document.getElementById('adminFooterBtn').classList.remove('active');
+            showToast('👋 Signed out');
+        });
+
+        /* ─────────────────────────────────────────────
+         * INIT
+         * ───────────────────────────────────────────── */
+        (function init() {
+            loadState();
+            applySettings();
+            createParticles();
+            renderPlaylist();
+
+            // Restore admin session if still valid
+            const session = getAdminSession();
+            if (session) {
+                adminEmail = session.email;
+                document.getElementById('adminFooterBtn').classList.add('active');
+            }
+        })();
     </script>
 </body>
 </html>
