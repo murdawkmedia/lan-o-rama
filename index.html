@@ -1192,6 +1192,229 @@
         ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--neon-pink); }
 
+        /* ── RAWG rich autocomplete ── */
+        .autocomplete-item .game-cover {
+            width: 48px;
+            height: 36px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .autocomplete-item .metacritic {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: rgba(0,255,136,0.2);
+            color: var(--neon-green);
+            border: 1px solid rgba(0,255,136,0.4);
+        }
+        .metacritic.yellow { background: rgba(255,215,0,0.2); color: var(--gold); border-color: rgba(255,215,0,0.4); }
+        .metacritic.red { background: rgba(255,100,100,0.2); color: #ff6464; border-color: rgba(255,100,100,0.4); }
+        .search-loading {
+            display: none;
+            position: absolute;
+            right: 55px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(157,0,255,0.3);
+            border-top-color: var(--neon-purple);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .search-loading.active { display: block; }
+        @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+        /* ── Canadian platform section ── */
+        .canadian-section {
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .canadian-toggle {
+            width: 100%;
+            padding: 10px 15px;
+            background: rgba(255,0,0,0.07);
+            border: none;
+            color: rgba(255,255,255,0.8);
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .canadian-toggle:hover { background: rgba(255,0,0,0.12); }
+        .canadian-toggle .caret { margin-left: auto; transition: transform 0.2s; }
+        .canadian-toggle.open .caret { transform: rotate(180deg); }
+        .canadian-body {
+            display: none;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.2);
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+        .canadian-body.open { display: block; }
+        .canadian-body ul { list-style: none; padding: 0; margin: 6px 0; }
+        .canadian-body ul li { padding: 3px 0; }
+        .canadian-body a { color: var(--neon-cyan); text-decoration: none; }
+        .canadian-body a:hover { text-decoration: underline; }
+        .canadian-note { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 8px; font-style: italic; }
+
+        /* ── Admin button & modal ── */
+        .admin-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: rgba(255,255,255,0.4);
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.2s;
+        }
+        .admin-btn:hover { border-color: var(--neon-purple); color: var(--neon-purple); }
+
+        .admin-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .admin-modal-overlay.active { display: flex; }
+        .admin-modal {
+            background: linear-gradient(135deg, rgba(20,20,40,0.99), rgba(10,10,25,0.99));
+            border: 2px solid var(--neon-purple);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 560px;
+            animation: modalSlide 0.3s ease;
+            margin: auto;
+        }
+        .admin-modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-purple);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .admin-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .admin-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .admin-login-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-input {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 14px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .admin-input:focus { outline: none; border-color: var(--neon-cyan); }
+        .admin-input-btn {
+            padding: 10px 18px;
+            background: rgba(157,0,255,0.3);
+            border: 1px solid var(--neon-purple);
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .admin-input-btn:hover { background: rgba(157,0,255,0.5); }
+        .admin-input-btn.danger {
+            background: rgba(255,100,100,0.15);
+            border-color: rgba(255,100,100,0.4);
+            color: #ff8080;
+        }
+        .admin-input-btn.danger:hover { background: rgba(255,100,100,0.3); }
+        .admin-email-list { list-style: none; padding: 0; margin: 10px 0; }
+        .admin-email-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-size: 0.88rem;
+        }
+        .admin-email-list .self-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            background: rgba(255,215,0,0.2);
+            color: var(--gold);
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+        .admin-msg {
+            font-size: 0.8rem;
+            margin-top: 6px;
+            min-height: 1.2em;
+        }
+        .admin-msg.ok { color: var(--neon-green); }
+        .admin-msg.err { color: #ff6464; }
+        .admin-rawg-help {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        .admin-rawg-help a { color: var(--neon-cyan); text-decoration: none; }
+        .admin-rawg-help a:hover { text-decoration: underline; }
+        .admin-locked-msg {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 15px 0;
+        }
+        .admin-close-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .admin-close-btn:hover { background: rgba(255,255,255,0.1); }
+
         .footer {
             margin-top: 50px;
             padding: 30px;
@@ -1342,6 +1565,7 @@
                 <div class="search-input-wrapper">
                     <input type="text" class="search-input" id="gameSearch" placeholder="Search for a game or type to add custom..." autocomplete="off">
                     <span class="search-icon">🎯</span>
+                    <div class="search-loading" id="searchLoading"></div>
                 </div>
                 <p class="search-hint">Search our database or type any game title to add it manually</p>
                 <div class="autocomplete-dropdown" id="autocomplete"></div>
@@ -1392,6 +1616,22 @@
                     </label>
                 </div>
 
+                <div class="canadian-section" id="canadianSection">
+                    <button class="canadian-toggle" id="canadianToggle" type="button">🍁 Available in Canada</button>
+                    <div class="canadian-body" id="canadianBody">
+                        <p>Check these Canadian-available gaming services — this game may be included!</p>
+                        <ul>
+                            <li>🍁 <strong>Xbox Game Pass PC</strong> — <a href="https://www.xbox.com/en-CA/xbox-game-pass" target="_blank">xbox.com/en-CA/xbox-game-pass</a></li>
+                            <li>🍁 <strong>EA Play</strong> — <a href="https://www.ea.com/ea-play" target="_blank">ea.com/ea-play</a></li>
+                            <li>🍁 <strong>Ubisoft+</strong> — <a href="https://store.ubisoft.com/ca/ubisoftplus" target="_blank">store.ubisoft.com/ca/ubisoftplus</a></li>
+                            <li>🍁 <strong>Epic Games (Free Games)</strong> — <a href="https://store.epicgames.com/en-US/free-games" target="_blank">store.epicgames.com</a></li>
+                            <li>🍁 <strong>GOG (DRM-Free)</strong> — <a href="https://www.gog.com" target="_blank">gog.com</a></li>
+                            <li>🍁 <strong>Prime Gaming</strong> (with Amazon Prime CA) — <a href="https://gaming.amazon.com" target="_blank">gaming.amazon.com</a></li>
+                        </ul>
+                        <p class="canadian-note">RAWG doesn't provide subscription data — check each service manually for this title.</p>
+                    </div>
+                </div>
+
                 <div class="duration-input-group">
                     <span class="duration-label">Estimated session length:</span>
                     <input type="number" class="duration-input" id="durationInput" value="120" min="30" max="240"> min
@@ -1418,6 +1658,7 @@
         <footer class="footer">
             <p>Made with <span class="heart">♥</span> for Epic LAN Parties</p>
             <p style="margin-top: 10px; font-size: 0.8rem;">May your framerates be high and your ping be low! 🎮</p>
+            <button class="admin-btn" id="openAdminBtn">⚙️ Admin</button>
         </footer>
     </div>
 
@@ -1431,7 +1672,115 @@
 
     <div class="toast" id="toast">🎉 Vote submitted!</div>
 
+    <!-- ── Admin Panel Modal ── -->
+    <div class="admin-modal-overlay" id="adminModal">
+        <div class="admin-modal">
+            <div class="admin-modal-title">⚙️ Admin Settings</div>
+
+            <!-- Login section (shown when not authenticated) -->
+            <div id="adminLoginSection">
+                <div class="admin-section">
+                    <div class="admin-section-title">Admin Access</div>
+                    <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);margin-bottom:12px;">Enter your admin email to access settings.</p>
+                    <div class="admin-login-row">
+                        <input type="email" class="admin-input" id="adminLoginEmail" placeholder="your@email.com">
+                        <button class="admin-input-btn" id="adminLoginBtn">Unlock</button>
+                    </div>
+                    <div class="admin-msg" id="adminLoginMsg"></div>
+                </div>
+            </div>
+
+            <!-- Admin panel (shown when authenticated) -->
+            <div id="adminPanelSection" style="display:none;">
+
+                <div class="admin-section">
+                    <div class="admin-section-title">👥 Manage Admins</div>
+                    <ul class="admin-email-list" id="adminEmailList"></ul>
+                    <div class="admin-login-row" style="margin-top:10px;">
+                        <input type="email" class="admin-input" id="newAdminEmail" placeholder="new@admin.com">
+                        <button class="admin-input-btn" id="addAdminBtn">Add Admin</button>
+                    </div>
+                    <div class="admin-msg" id="adminEmailMsg"></div>
+                </div>
+
+                <div class="admin-section">
+                    <div class="admin-section-title">🎮 RAWG Game Search API</div>
+                    <div class="admin-login-row">
+                        <input type="text" class="admin-input" id="rawgKeyInput" placeholder="Paste your RAWG API key here">
+                        <button class="admin-input-btn" id="saveRawgKeyBtn">Save</button>
+                    </div>
+                    <div class="admin-msg" id="rawgKeyMsg"></div>
+                    <p class="admin-rawg-help">Get your free key at <a href="https://rawg.io/apidocs" target="_blank">rawg.io/apidocs</a> — sign up with email, instant access, 20,000 requests/month free.</p>
+                </div>
+
+            </div>
+
+            <button class="admin-close-btn" id="adminCloseBtn">✕ Close</button>
+        </div>
+    </div>
+
     <script>
+        // ── Admin emails & localStorage ──────────────────────────────────────
+        const DEFAULT_ADMIN_EMAILS = ["murdawkmedia@gmail.com", "murphalicous@gmail.com"];
+
+        function getAdminList() {
+            const stored = localStorage.getItem('lan_admin_list');
+            if (stored) {
+                try { return JSON.parse(stored); } catch(e) {}
+            }
+            // Seed from defaults on first load
+            localStorage.setItem('lan_admin_list', JSON.stringify(DEFAULT_ADMIN_EMAILS));
+            return [...DEFAULT_ADMIN_EMAILS];
+        }
+
+        function setAdminList(list) {
+            localStorage.setItem('lan_admin_list', JSON.stringify(list));
+        }
+
+        function isAdmin(email) {
+            return getAdminList().map(e => e.toLowerCase()).includes(email.toLowerCase().trim());
+        }
+
+        // ── RAWG API helpers ─────────────────────────────────────────────────
+        function getRawgKey() {
+            return localStorage.getItem('lan_rawg_key') || '';
+        }
+
+        function setRawgKey(key) {
+            localStorage.setItem('lan_rawg_key', key.trim());
+        }
+
+        let rawgDebounceTimer = null;
+
+        async function searchRawg(query) {
+            const key = getRawgKey();
+            if (!key || !query.trim()) return null;
+            const url = `https://api.rawg.io/api/games?search=${encodeURIComponent(query)}&key=${encodeURIComponent(key)}&page_size=8&platforms=4`;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data.results || [];
+            } catch(e) {
+                return null;
+            }
+        }
+
+        function rawgToGame(r) {
+            return {
+                id: 'rawg_' + r.id,
+                name: r.name,
+                genre: (r.genres && r.genres.length) ? r.genres[0].name : 'Game',
+                icon: '🎮',
+                players: 'Varies',
+                duration: 120,
+                platforms: r.platforms ? r.platforms.map(p => p.platform.name) : [],
+                metacritic: r.metacritic || null,
+                coverUrl: r.background_image || null,
+                isRawg: true
+            };
+        }
+
         const gamesDatabase = [
             { id: 1, name: "Counter-Strike 2", genre: "FPS", icon: "🔫", players: "5v5", duration: 90, platforms: ["Steam"] },
             { id: 2, name: "StarCraft II", genre: "RTS", icon: "🌌", players: "1v1 / Teams", duration: 120, platforms: ["Battle.net"] },
@@ -1541,19 +1890,34 @@
             }).slice(0, 6);
         }
 
-        function renderAutocomplete(results, query) {
-            let html = results.map((game, index) => `
+        function metacriticClass(score) {
+            if (!score) return '';
+            if (score >= 75) return '';
+            if (score >= 50) return ' yellow';
+            return ' red';
+        }
+
+        function renderAutocomplete(results, query, isRawgResults = false) {
+            let html = results.map((game, index) => {
+                const cover = game.coverUrl
+                    ? `<img class="game-cover" src="${game.coverUrl}" alt="" loading="lazy">`
+                    : `<span class="game-icon">${game.icon}</span>`;
+                const meta = game.metacritic
+                    ? `<span class="metacritic${metacriticClass(game.metacritic)}">${game.metacritic}</span>`
+                    : '';
+                return `
                 <div class="autocomplete-item ${index === selectedIndex ? 'selected' : ''}" data-id="${game.id}">
-                    <span class="game-icon">${game.icon}</span>
+                    ${cover}
                     <div class="game-info">
                         <div class="game-name">${highlightMatch(game.name, query)}</div>
                         <div class="game-meta">
-                            ${game.genre} • ${game.players}
-                            <span class="duration-badge ${game.duration > 120 ? 'long' : ''}">${game.duration} min</span>
+                            ${game.genre}${!isRawgResults ? ` • ${game.players}` : ''}
+                            ${!isRawgResults ? `<span class="duration-badge ${game.duration > 120 ? 'long' : ''}">${game.duration} min</span>` : ''}
+                            ${meta}
                         </div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
 
             if (query.trim()) {
                 html += `
@@ -1572,10 +1936,13 @@
                 autocomplete.classList.remove('active');
             }
 
-            autocomplete.querySelectorAll('.autocomplete-item').forEach(item => {
+            // Store results for keyboard nav
+            autocomplete._results = results;
+
+            autocomplete.querySelectorAll('.autocomplete-item').forEach((item, idx) => {
                 item.addEventListener('click', () => {
-                    const gameId = parseInt(item.dataset.id);
-                    selectGame(gamesDatabase.find(g => g.id === gameId));
+                    const game = results[idx];
+                    if (game) selectGame(game);
                 });
             });
 
@@ -1597,6 +1964,33 @@
             }
         }
 
+        // Trigger search — RAWG if key available, else local DB
+        function triggerSearch(query) {
+            const key = getRawgKey();
+            if (key && query.trim().length >= 2) {
+                // Show loading
+                document.getElementById('searchLoading').classList.add('active');
+                clearTimeout(rawgDebounceTimer);
+                rawgDebounceTimer = setTimeout(async () => {
+                    const rawgResults = await searchRawg(query);
+                    document.getElementById('searchLoading').classList.remove('active');
+                    if (rawgResults && rawgResults.length > 0) {
+                        const games = rawgResults.map(rawgToGame);
+                        renderAutocomplete(games, query, true);
+                    } else {
+                        // Fall back to local DB
+                        renderAutocomplete(searchGames(query), query, false);
+                    }
+                }, 400);
+            } else {
+                document.getElementById('searchLoading').classList.remove('active');
+                clearTimeout(rawgDebounceTimer);
+                const results = searchGames(query);
+                selectedIndex = -1;
+                renderAutocomplete(results, query, false);
+            }
+        }
+
         function highlightMatch(text, query) {
             if (!query.trim()) return text;
             const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
@@ -1615,8 +2009,28 @@
             durationInput.value = game.duration || 120;
 
             platformOptions.forEach(opt => opt.classList.remove('selected'));
-            
-            if (game.platforms && !game.isCustom) {
+
+            if (game.isRawg && game.platforms && game.platforms.length > 0) {
+                // For RAWG games, pre-select based on known platform name matches
+                const rawgPlatformMap = {
+                    'PC': ['Steam', 'Epic Games', 'Game Pass'],
+                    'Xbox': ['Game Pass'],
+                    'Xbox One': ['Game Pass'],
+                    'Xbox Series S/X': ['Game Pass']
+                };
+                const matchedPlatforms = new Set();
+                game.platforms.forEach(rawgPlatName => {
+                    const mapped = rawgPlatformMap[rawgPlatName];
+                    if (mapped) mapped.forEach(p => matchedPlatforms.add(p));
+                });
+                matchedPlatforms.forEach(platform => {
+                    const opt = document.querySelector(`.platform-option[data-platform="${platform}"]`);
+                    if (opt) {
+                        opt.classList.add('selected');
+                        selectedGame.selectedPlatforms.push(platform);
+                    }
+                });
+            } else if (game.platforms && !game.isCustom) {
                 game.platforms.forEach(platform => {
                     const opt = document.querySelector(`.platform-option[data-platform="${platform}"]`);
                     if (opt) {
@@ -1625,6 +2039,9 @@
                     }
                 });
             }
+
+            // Show Canadian section
+            document.getElementById('canadianSection').style.display = 'block';
 
             updateSubmitButton();
         }
@@ -1833,26 +2250,25 @@
         }
 
         searchInput.addEventListener('input', (e) => {
-            const results = searchGames(e.target.value);
             selectedIndex = -1;
-            renderAutocomplete(results, e.target.value);
+            triggerSearch(e.target.value);
         });
 
         searchInput.addEventListener('keydown', (e) => {
             const items = autocomplete.querySelectorAll('.autocomplete-item');
-            
+            const storedResults = autocomplete._results || [];
+
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-                renderAutocomplete(searchGames(searchInput.value), searchInput.value);
+                items.forEach((el, i) => el.classList.toggle('selected', i === selectedIndex));
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 selectedIndex = Math.max(selectedIndex - 1, 0);
-                renderAutocomplete(searchGames(searchInput.value), searchInput.value);
+                items.forEach((el, i) => el.classList.toggle('selected', i === selectedIndex));
             } else if (e.key === 'Enter' && selectedIndex >= 0) {
                 e.preventDefault();
-                const results = searchGames(searchInput.value);
-                if (results[selectedIndex]) { selectGame(results[selectedIndex]); }
+                if (storedResults[selectedIndex]) selectGame(storedResults[selectedIndex]);
             } else if (e.key === 'Escape') {
                 autocomplete.classList.remove('active');
                 selectedIndex = -1;
@@ -1860,7 +2276,7 @@
         });
 
         searchInput.addEventListener('focus', () => {
-            if (searchInput.value.trim()) { renderAutocomplete(searchGames(searchInput.value), searchInput.value); }
+            if (searchInput.value.trim()) triggerSearch(searchInput.value);
         });
 
         document.addEventListener('click', (e) => {
@@ -1872,6 +2288,121 @@
 
         clearSelection.addEventListener('click', clearSelectedGame);
         submitBtn.addEventListener('click', submitVote);
+
+        // ── Canadian section toggle ──────────────────────────────────────────
+        document.getElementById('canadianToggle').addEventListener('click', () => {
+            const btn = document.getElementById('canadianToggle');
+            const body = document.getElementById('canadianBody');
+            btn.classList.toggle('open');
+            body.classList.toggle('open');
+        });
+
+        // Hide Canadian section initially (shows when game selected)
+        document.getElementById('canadianSection').style.display = 'none';
+
+        // ── Admin Panel ──────────────────────────────────────────────────────
+        let currentAdminEmail = null;
+
+        function openAdminModal() {
+            currentAdminEmail = null;
+            document.getElementById('adminLoginSection').style.display = 'block';
+            document.getElementById('adminPanelSection').style.display = 'none';
+            document.getElementById('adminLoginEmail').value = '';
+            document.getElementById('adminLoginMsg').textContent = '';
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.remove('active');
+            currentAdminEmail = null;
+        }
+
+        function renderAdminEmailList() {
+            const list = getAdminList();
+            const ul = document.getElementById('adminEmailList');
+            ul.innerHTML = list.map(email => {
+                const isSelf = email.toLowerCase() === (currentAdminEmail || '').toLowerCase();
+                return `<li>
+                    <span>${email}${isSelf ? '<span class="self-badge">you</span>' : ''}</span>
+                    <button class="admin-input-btn danger" ${isSelf ? 'disabled title="Cannot remove yourself"' : ''}
+                        onclick="removeAdminEmail('${email.replace(/'/g, "\\'")}')">Remove</button>
+                </li>`;
+            }).join('');
+        }
+
+        function removeAdminEmail(email) {
+            const list = getAdminList();
+            if (email.toLowerCase() === (currentAdminEmail || '').toLowerCase()) {
+                return; // Can't remove yourself
+            }
+            const newList = list.filter(e => e.toLowerCase() !== email.toLowerCase());
+            if (newList.length === 0) {
+                showAdminMsg('adminEmailMsg', 'Must keep at least one admin!', 'err');
+                return;
+            }
+            setAdminList(newList);
+            renderAdminEmailList();
+            showAdminMsg('adminEmailMsg', 'Admin removed.', 'ok');
+        }
+
+        function showAdminMsg(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = 'admin-msg ' + type;
+            setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 3000);
+        }
+
+        document.getElementById('openAdminBtn').addEventListener('click', openAdminModal);
+        document.getElementById('adminCloseBtn').addEventListener('click', closeAdminModal);
+        document.getElementById('adminModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('adminModal')) closeAdminModal();
+        });
+
+        document.getElementById('adminLoginBtn').addEventListener('click', () => {
+            const email = document.getElementById('adminLoginEmail').value.trim();
+            if (!email) {
+                showAdminMsg('adminLoginMsg', 'Please enter your email.', 'err');
+                return;
+            }
+            if (!isAdmin(email)) {
+                showAdminMsg('adminLoginMsg', 'That email is not in the admin list.', 'err');
+                return;
+            }
+            currentAdminEmail = email;
+            document.getElementById('adminLoginSection').style.display = 'none';
+            document.getElementById('adminPanelSection').style.display = 'block';
+            // Populate RAWG key field
+            document.getElementById('rawgKeyInput').value = getRawgKey();
+            renderAdminEmailList();
+        });
+
+        document.getElementById('adminLoginEmail').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+        });
+
+        document.getElementById('addAdminBtn').addEventListener('click', () => {
+            const emailInput = document.getElementById('newAdminEmail');
+            const email = emailInput.value.trim().toLowerCase();
+            if (!email) { showAdminMsg('adminEmailMsg', 'Enter an email address.', 'err'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAdminMsg('adminEmailMsg', 'Invalid email format.', 'err'); return;
+            }
+            const list = getAdminList();
+            if (list.map(e => e.toLowerCase()).includes(email)) {
+                showAdminMsg('adminEmailMsg', 'Already in admin list.', 'err'); return;
+            }
+            list.push(email);
+            setAdminList(list);
+            emailInput.value = '';
+            renderAdminEmailList();
+            showAdminMsg('adminEmailMsg', 'Admin added!', 'ok');
+        });
+
+        document.getElementById('saveRawgKeyBtn').addEventListener('click', () => {
+            const key = document.getElementById('rawgKeyInput').value.trim();
+            setRawgKey(key);
+            showAdminMsg('rawgKeyMsg', key ? 'RAWG key saved! Live search enabled.' : 'RAWG key cleared. Using local DB.', 'ok');
+        });
 
         createParticles();
         renderPlaylist();
