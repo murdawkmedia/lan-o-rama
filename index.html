@@ -1882,11 +1882,18 @@
             platformSelection.classList.add('active');
             durationInput.value = game.duration || 120;
 
-            platformOptions.forEach(opt => opt.classList.remove('selected'));
+            platformOptions.forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('input').checked = false;
+            });
             if (game.platforms && !game.isCustom) {
                 game.platforms.forEach(platform => {
                     const opt = document.querySelector(`.platform-option[data-platform="${platform}"]`);
-                    if (opt) { opt.classList.add('selected'); selectedGame.selectedPlatforms.push(platform); }
+                    if (opt) {
+                        opt.classList.add('selected');
+                        opt.querySelector('input').checked = true;
+                        selectedGame.selectedPlatforms.push(platform);
+                    }
                 });
             }
             updateSubmitButton();
@@ -1900,8 +1907,9 @@
         }
 
         platformOptions.forEach(opt => {
-            opt.addEventListener('click', () => {
-                opt.classList.toggle('selected');
+            const checkbox = opt.querySelector('input');
+            checkbox.addEventListener('change', () => {
+                opt.classList.toggle('selected', checkbox.checked);
                 const platform = opt.dataset.platform;
                 if (selectedGame) {
                     if (opt.classList.contains('selected')) {
